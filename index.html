@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hồng Anh Hanna | HSK 3.0 Test Center</title>
+<style>
+:root{--navy:#173c65;--blue:#2f6fae;--ink:#172536;--muted:#667789;--bg:#f3f6fa;--line:#dce4ed;--white:#fff;--green:#16835d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#12345a,#28699f);color:white;padding:28px 20px}
+.wrap{max-width:1040px;margin:auto;padding:0 16px}
+.brand{font-size:13px;letter-spacing:2px;opacity:.9}.hero h1{margin:8px 0 4px;font-size:clamp(25px,5vw,38px)}.hero p{margin:0;color:#e4effa}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+button,.tab{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+nav button{background:#ffffff20;border:1px solid #ffffff55}nav button.active{background:#fff;color:var(--navy)}
+main{padding:26px 0 50px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:0 5px 18px #193b5b0a}
+h2{margin:0 0 14px;color:var(--navy)}h3{margin:0 0 8px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.level{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff;text-align:left;color:var(--ink)}.level:hover{border-color:var(--blue);background:#f7fbff}
+.level strong{display:block;color:var(--navy);font-size:20px}.level span{font-size:13px;color:var(--muted)}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd6e2;border-radius:9px;font:inherit;margin:5px 0 12px}
+label{font-weight:700;font-size:14px}.choice{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0;cursor:pointer}.choice:hover{background:#f6faff}.choice input{width:auto;margin:0 8px 0 0}
+.primary{background:var(--navy)}.secondary{background:#eaf1f8;color:var(--navy)}.danger{background:#9c3434}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.hidden{display:none!important}.question{font-size:23px;font-weight:700;margin:10px 0}.feedback{padding:12px;border-radius:10px;margin-top:12px}.good{background:#e8f7f0;color:#116342}.bad{background:#fff0ee;color:#963a2d}
+small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="wrap hero">
+<div class="brand">TIẾNG TRUNG HỒNG ANH HANNA</div>
+<h1>HSK 3.0 TEST CENTER</h1>
+<p>Nền tảng luyện tập và kiểm tra tiếng Trung trực tuyến</p>
+<nav>
+<button class="active" data-view="home">Trang chủ</button>
+<button data-view="exam">Làm bài kiểm tra</button>
+<button data-view="teacher">Khu vực giáo viên</button>
+</nav></div></header>
+<main class="wrap">
+<section id="home" class="view">
+<div class="panel"><h2>Chào mừng chị và các học viên!</h2><p class="muted">Chọn cấp độ để bắt đầu làm quen với hệ thống. Đây là bản website thử nghiệm đầu tiên; dữ liệu câu hỏi hiện là dữ liệu mẫu.</p></div>
+<h2>Chọn cấp độ HSK</h2>
+<div class="grid" id="levels"></div>
+<div class="panel" style="margin-top:18px"><h3>Hệ thống đang ở giai đoạn thử nghiệm</h3><p class="muted">Bản này minh họa giao diện, câu hỏi trắc nghiệm và chấm điểm tự động trên trình duyệt. Chưa có tài khoản học viên hoặc đồng bộ kết quả giữa nhiều thiết bị.</p></div>
+</section>
+<section id="exam" class="view hidden">
+<div class="panel">
+<div class="row"><div><h2 id="examTitle">Bài kiểm tra HSK</h2><small id="progress">Câu 1</small></div><div style="text-align:right"><strong id="scoreLive">0/0</strong></div></div>
+<div id="quizArea"></div>
+<div class="row"><button class="secondary" id="prev">Câu trước</button><button class="primary" id="next">Câu tiếp theo</button></div>
+<div id="result" class="hidden"></div>
+</div>
+</section>
+<section id="teacher" class="view hidden">
+<div class="panel"><h2>Khu vực giáo viên</h2><p class="muted">Chị có thể thêm câu hỏi mẫu để thử giao diện. Câu hỏi được lưu trong trình duyệt hiện tại, chưa chia sẻ cho học viên ở thiết bị khác.</p>
+<label>Cấp độ</label><select id="newLevel"><option>HSK 1</option><option>HSK 2</option><option>HSK 3</option><option>HSK 4</option><option>HSK 5</option><option>HSK 6</option><option>HSK 7–9</option></select>
+<label>Câu hỏi (tiếng Trung)</label><input id="newQ" placeholder="例如：努力是什么意思？">
+<label>Đáp án A</label><input id="a" placeholder="Cố gắng">
+<label>Đáp án B</label><input id="b" placeholder="Nghỉ ngơi">
+<label>Đáp án C</label><input id="c" placeholder="Chuẩn bị">
+<label>Đáp án D</label><input id="d" placeholder="Thành công">
+<label>Đáp án đúng</label><select id="correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+<button class="primary" id="addQuestion">Lưu câu hỏi trên thiết bị này</button>
+<p id="teacherMsg" class="muted"></p>
+</div>
+</section>
+</main>
+<footer>© Tiếng Trung Hồng Anh Hanna · Bản thử nghiệm website</footer>
+<script>
+const levels=["HSK 1","HSK 2","HSK 3","HSK 4","HSK 5","HSK 6","HSK 7–9"];
+const sample=[{level:"HSK 1",q:"你好 có nghĩa là gì?",a:["Xin chào","Tạm biệt","Cảm ơn","Xin lỗi"],c:0,why:"你好 (nǐ hǎo) nghĩa là xin chào."},
+{level:"HSK 1",q:"我 ____ 学生。",a:["是","有","在","去"],c:0,why:"是 dùng để nối chủ ngữ với danh từ chỉ thân phận."},
+{level:"HSK 2",q:"昨天 có nghĩa là gì?",a:["Ngày mai","Hôm qua","Hôm nay","Tuần sau"],c:1,why:"昨天 (zuótiān) nghĩa là hôm qua."},
+{level:"HSK 3",q:"因为……所以…… biểu thị quan hệ gì?",a:["Điều kiện","Nguyên nhân – kết quả","Lựa chọn","Nhượng bộ"],c:1,why:"因为……所以…… diễn đạt nguyên nhân và kết quả."}];
+let custom=JSON.parse(localStorage.getItem("hannaQuestions")||"[]"), questions=[], index=0, answers={};
+const $=id=>document.getElementById(id);
+function allQ(){return [...sample,...custom]}
+function show(view){document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$(view).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===view))}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.view));
+function renderLevels(){$("levels").innerHTML=levels.map(l=>`<button class="level" data-level="${l}"><strong>${l}</strong><span>Chọn cấp độ để luyện tập</span></button>`).join("");document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>start(b.dataset.level))}
+function start(level){questions=allQ().filter(q=>q.level===level);if(!questions.length){alert("Cấp độ này chưa có câu hỏi. Giáo viên có thể bổ sung trong Khu vực giáo viên.");return}index=0;answers={};$("examTitle").textContent="Bài kiểm tra "+level; $("result").classList.add("hidden");show("exam");renderQuestion()}
+function renderQuestion(){let q=questions[index];$("progress").textContent=`Câu ${index+1}/${questions.length}`;$("scoreLive").textContent=Object.keys(answers).length+"/"+questions.length;$("quizArea").innerHTML=`<div class="question">${q.q}</div>`+q.a.map((v,i)=>`<label class="choice"><input type="radio" name="answer" value="${i}" ${answers[index]===i?"checked":""}>${"ABCD"[i]}. ${v}</label>`).join("");document.querySelectorAll('input[name="answer"]').forEach(r=>r.onchange=()=>{answers[index]=Number(r.value);$("scoreLive").textContent=Object.keys(answers).length+"/"+questions.length});$("prev").disabled=index===0;$("next").textContent=index===questions.length-1?"Nộp bài":"Câu tiếp theo"}
+$("prev").onclick=()=>{if(index>0){index--;renderQuestion()}};
+$("next").onclick=()=>{if(index<questions.length-1){index++;renderQuestion()}else finish()};
+function finish(){let correct=questions.reduce((s,q,i)=>s+(answers[i]===q.c?1:0),0);$("quizArea").classList.add("hidden");$("prev").classList.add("hidden");$("next").classList.add("hidden");$("result").classList.remove("hidden");$("result").innerHTML=`<h2>Kết quả: ${correct}/${questions.length}</h2><p>Bạn đạt ${(correct/questions.length*10).toFixed(1)}/10 điểm.</p>`+questions.map((q,i)=>`<div class="feedback ${answers[i]===q.c?"good":"bad"}"><b>Câu ${i+1}: ${answers[i]===q.c?"Chính xác":"Chưa chính xác"}</b><br>Đáp án: ${"ABCD"[q.c]}. ${q.a[q.c]}<br><small>${q.why||""}</small></div>`).join("")+`<button class="primary" onclick="location.reload()">Về trang chủ</button>`}
+$("addQuestion").onclick=()=>{let q=$("newQ").value.trim(), opts=[$("a").value,$("b").value,$("c").value,$("d").value].map(x=>x.trim());if(!q||opts.some(x=>!x)){ $("teacherMsg").textContent="Chị vui lòng nhập đủ câu hỏi và 4 phương án.";return}custom.push({level:$("newLevel").value,q,a:opts,c:Number($("correct").value),why:"Câu hỏi do giáo viên thêm."});localStorage.setItem("hannaQuestions",JSON.stringify(custom));$("teacherMsg").textContent="Đã lưu câu hỏi trên trình duyệt này. Chị có thể mở cấp độ tương ứng để thử."; $("newQ").value="";["a","b","c","d"].forEach(id=>$(id).value="")};
+renderLevels();
+</script>
+</body></html>
