@@ -5,38 +5,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hồng Anh Hanna | HSK 3.0 Test Center</title>
+
 <style>
-:root{--navy:#173c65;--blue:#2f6fae;--ink:#172536;--muted:#667789;--bg:#f3f6fa;--line:#dce4ed;--white:#fff;--green:#16835d}
+:root{
+  --navy:#173c65;
+  --blue:#2f6fae;
+  --ink:#172536;
+  --muted:#667789;
+  --bg:#f3f6fa;
+  --line:#dce4ed;
+  --green:#16835d;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
-header{background:linear-gradient(120deg,#12345a,#28699f);color:white;padding:28px 20px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.5 Arial,sans-serif;
+}
+header{
+  background:linear-gradient(120deg,#12345a,#28699f);
+  color:white;
+  padding:28px 20px;
+}
 .wrap{max-width:1040px;margin:auto;padding:0 16px}
 .brand{font-size:13px;letter-spacing:2px;opacity:.9}
 .hero h1{margin:8px 0 4px;font-size:clamp(25px,5vw,38px)}
 .hero p{margin:0;color:#e4effa}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
-button,.tab{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+button{
+  border:0;
+  border-radius:10px;
+  padding:11px 16px;
+  background:var(--blue);
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+}
 button:disabled{opacity:.45;cursor:not-allowed}
 nav button{background:#ffffff20;border:1px solid #ffffff55}
 nav button.active{background:#fff;color:var(--navy)}
 main{padding:26px 0 50px}
-.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:0 5px 18px #193b5b0a}
+.panel{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:22px;
+  margin:0 0 18px;
+  box-shadow:0 5px 18px #193b5b0a;
+}
 h2{margin:0 0 14px;color:var(--navy)}
 h3{margin:0 0 8px}
 .muted{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
-.level{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff;text-align:left;color:var(--ink)}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:13px;
+}
+.level{
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:16px;
+  background:#fff;
+  text-align:left;
+  color:var(--ink);
+}
 .level:hover{border-color:var(--blue);background:#f7fbff}
 .level strong{display:block;color:var(--navy);font-size:20px}
 .level span{font-size:13px;color:var(--muted)}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd6e2;border-radius:9px;font:inherit;margin:5px 0 12px}
+input,select,textarea{
+  width:100%;
+  padding:11px;
+  border:1px solid #cbd6e2;
+  border-radius:9px;
+  font:inherit;
+  margin:5px 0 12px;
+}
 label{font-weight:700;font-size:14px}
-.choice{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0;cursor:pointer}
+.choice{
+  display:block;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px;
+  margin:9px 0;
+  cursor:pointer;
+}
 .choice:hover{background:#f6faff}
 .choice input{width:auto;margin:0 8px 0 0}
 .primary{background:var(--navy)}
 .secondary{background:#eaf1f8;color:var(--navy)}
 .danger{background:#9c3434}
+.success{background:var(--green)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1}
 .hidden{display:none!important}
@@ -50,143 +109,197 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
 .status{font-size:14px;color:#fff;margin-top:8px}
 .auth-actions{display:flex;gap:8px;flex-wrap:wrap}
 .auth-actions button{flex:1}
+.student-row{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.student-row:last-child{border-bottom:0}
+.student-email{min-width:0;overflow-wrap:anywhere}
+.pill{
+  display:inline-block;
+  border-radius:20px;
+  padding:4px 9px;
+  font-size:12px;
+  font-weight:700;
+  background:#fff2cc;
+  color:#805b00;
+}
+.pill.approved{background:#e4f6ed;color:#116342}
+.pill.blocked{background:#fde9e7;color:#963a2d}
 @media(max-width:600px){
- .panel{padding:16px}
- .row{gap:6px}
- .question{font-size:20px}
+  .panel{padding:16px}
+  .row{gap:6px}
+  .question{font-size:20px}
+  .student-row{align-items:flex-start;flex-direction:column}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<div class="wrap hero">
-<div class="brand">TIẾNG TRUNG HỒNG ANH HANNA</div>
-<h1>HSK 3.0 TEST CENTER</h1>
-<p>Nền tảng luyện tập và kiểm tra tiếng Trung trực tuyến</p>
-<div id="accountStatus" class="status">Đang kiểm tra tài khoản...</div>
-<nav>
-<button class="active" data-view="home">Trang chủ</button>
-<button data-view="exam">Làm bài kiểm tra</button>
-<button data-view="teacher" id="teacherNav" class="hidden">Khu vực giáo viên</button>
-<button data-view="account" id="accountNav">Đăng nhập / Đăng ký</button>
-</nav>
-</div>
+  <div class="wrap hero">
+    <div class="brand">TIẾNG TRUNG HỒNG ANH HANNA</div>
+    <h1>HSK 3.0 TEST CENTER</h1>
+    <p>Nền tảng luyện tập và kiểm tra tiếng Trung trực tuyến</p>
+    <div id="accountStatus" class="status">Đang kiểm tra tài khoản...</div>
+
+    <nav>
+      <button class="active" data-view="home">Trang chủ</button>
+      <button data-view="exam">Làm bài kiểm tra</button>
+      <button data-view="teacher" id="teacherNav" class="hidden">Khu vực giáo viên</button>
+      <button data-view="account" id="accountNav">Đăng nhập / Đăng ký</button>
+    </nav>
+  </div>
 </header>
 
 <main class="wrap">
 
 <section id="home" class="view">
-<div class="panel">
-<h2>Chào mừng chị và các học viên!</h2>
-<p class="muted">Đăng nhập để làm bài kiểm tra và lưu kết quả học tập trên nhiều thiết bị.</p>
-</div>
-<h2>Chọn cấp độ HSK</h2>
-<div class="grid" id="levels"></div>
-<div class="panel" style="margin-top:18px">
-<h3>Hệ thống học tập Hồng Anh Hanna</h3>
-<p class="muted">Câu hỏi mẫu được tích hợp sẵn. Câu hỏi do giáo viên tạo sẽ được lưu trực tuyến trên Firebase.</p>
-</div>
+  <div class="panel">
+    <h2>Chào mừng chị và các học viên!</h2>
+    <p class="muted">
+      Đăng nhập để làm bài kiểm tra và lưu kết quả học tập trên nhiều thiết bị.
+      Tài khoản mới cần được giáo viên duyệt trước khi làm bài.
+    </p>
+  </div>
+
+  <h2>Chọn cấp độ HSK</h2>
+  <div class="grid" id="levels"></div>
+
+  <div class="panel" style="margin-top:18px">
+    <h3>Hệ thống học tập Hồng Anh Hanna</h3>
+    <p class="muted">
+      Câu hỏi mẫu được tích hợp sẵn. Câu hỏi do giáo viên tạo sẽ được lưu trực tuyến trên Firebase.
+    </p>
+  </div>
 </section>
 
 <section id="account" class="view hidden">
-<div class="panel">
-<h2>Tài khoản học viên</h2>
-<p class="muted">Học viên đăng ký bằng email và mật khẩu. Sau khi đăng ký, tài khoản sẽ được đăng nhập tự động.</p>
+  <div class="panel">
+    <h2>Tài khoản học viên</h2>
+    <p class="muted">
+      Học viên đăng ký bằng email và mật khẩu.
+      Sau khi đăng ký, tài khoản ở trạng thái chờ giáo viên duyệt.
+    </p>
 
-<label>Email</label>
-<input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
+    <label>Email</label>
+    <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
 
-<label>Mật khẩu</label>
-<input id="authPassword" type="password" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự">
+    <label>Mật khẩu</label>
+    <input id="authPassword" type="password" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự">
 
-<div class="auth-actions">
-<button class="primary" id="registerBtn">Đăng ký tài khoản</button>
-<button class="secondary" id="loginBtn">Đăng nhập</button>
-</div>
+    <div class="auth-actions">
+      <button class="primary" id="registerBtn">Đăng ký tài khoản</button>
+      <button class="secondary" id="loginBtn">Đăng nhập</button>
+    </div>
 
-<p id="authMsg" class="muted" role="status"></p>
+    <p id="authMsg" class="muted" role="status"></p>
+    <div id="approvalNotice" class="notice hidden"></div>
 
-<div id="signedInBox" class="notice hidden">
-<strong>Chị/ bạn đang đăng nhập:</strong>
-<div id="signedInEmail"></div>
-<button class="danger" id="logoutBtn" style="margin-top:10px">Đăng xuất</button>
-</div>
-</div>
+    <div id="signedInBox" class="notice hidden">
+      <strong>Tài khoản đang đăng nhập:</strong>
+      <div id="signedInEmail"></div>
+      <button class="danger" id="logoutBtn" style="margin-top:10px">Đăng xuất</button>
+    </div>
+  </div>
 </section>
 
 <section id="exam" class="view hidden">
-<div class="panel">
-<div class="row">
-<div>
-<h2 id="examTitle">Bài kiểm tra HSK</h2>
-<small id="progress">Câu 1</small>
-</div>
-<div style="text-align:right">
-<strong id="scoreLive">0/0</strong>
-</div>
-</div>
+  <div class="panel">
+    <div class="row">
+      <div>
+        <h2 id="examTitle">Bài kiểm tra HSK</h2>
+        <small id="progress">Câu 1</small>
+      </div>
+      <div style="text-align:right">
+        <strong id="scoreLive">0/0</strong>
+      </div>
+    </div>
 
-<div id="quizArea"></div>
+    <div id="quizArea"></div>
 
-<div class="row">
-<button class="secondary" id="prev">Câu trước</button>
-<button class="primary" id="next">Câu tiếp theo</button>
-</div>
+    <div class="row">
+      <button class="secondary" id="prev">Câu trước</button>
+      <button class="primary" id="next">Câu tiếp theo</button>
+    </div>
 
-<div id="result" class="hidden"></div>
-</div>
+    <div id="result" class="hidden"></div>
+  </div>
 </section>
 
 <section id="teacher" class="view hidden">
-<div class="panel">
-<h2>Khu vực giáo viên</h2>
-<p class="muted">Chỉ tài khoản giáo viên được phép thêm câu hỏi. Câu hỏi sẽ được lưu trên Firestore để học viên đã đăng nhập có thể truy cập.</p>
 
-<label>Cấp độ</label>
-<select id="newLevel">
-<option>HSK 1</option>
-<option>HSK 2</option>
-<option>HSK 3</option>
-<option>HSK 4</option>
-<option>HSK 5</option>
-<option>HSK 6</option>
-<option>HSK 7–9</option>
-</select>
+  <div class="panel">
+    <h2>Khu vực giáo viên</h2>
+    <p class="muted">
+      Chỉ tài khoản giáo viên được phép thêm câu hỏi và duyệt tài khoản học viên.
+    </p>
 
-<label>Câu hỏi (tiếng Trung)</label>
-<input id="newQ" placeholder="例如：努力是什么意思？">
+    <label>Cấp độ</label>
+    <select id="newLevel">
+      <option>HSK 1</option>
+      <option>HSK 2</option>
+      <option>HSK 3</option>
+      <option>HSK 4</option>
+      <option>HSK 5</option>
+      <option>HSK 6</option>
+      <option>HSK 7–9</option>
+    </select>
 
-<label>Đáp án A</label>
-<input id="a" placeholder="Cố gắng">
+    <label>Câu hỏi (tiếng Trung)</label>
+    <input id="newQ" placeholder="例如：努力是什么意思？">
 
-<label>Đáp án B</label>
-<input id="b" placeholder="Nghỉ ngơi">
+    <label>Đáp án A</label>
+    <input id="a" placeholder="Cố gắng">
 
-<label>Đáp án C</label>
-<input id="c" placeholder="Chuẩn bị">
+    <label>Đáp án B</label>
+    <input id="b" placeholder="Nghỉ ngơi">
 
-<label>Đáp án D</label>
-<input id="d" placeholder="Thành công">
+    <label>Đáp án C</label>
+    <input id="c" placeholder="Chuẩn bị">
 
-<label>Đáp án đúng</label>
-<select id="correct">
-<option value="0">A</option>
-<option value="1">B</option>
-<option value="2">C</option>
-<option value="3">D</option>
-</select>
+    <label>Đáp án D</label>
+    <input id="d" placeholder="Thành công">
 
-<button class="primary" id="addQuestion">Lưu câu hỏi lên hệ thống</button>
-<p id="teacherMsg" class="muted" role="status"></p>
-</div>
+    <label>Đáp án đúng</label>
+    <select id="correct">
+      <option value="0">A</option>
+      <option value="1">B</option>
+      <option value="2">C</option>
+      <option value="3">D</option>
+    </select>
+
+    <button class="primary" id="addQuestion">Lưu câu hỏi lên hệ thống</button>
+    <p id="teacherMsg" class="muted" role="status"></p>
+  </div>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <h2>Quản lý học viên</h2>
+        <p class="muted">
+          Học viên đăng ký mới sẽ xuất hiện tại đây với trạng thái chờ duyệt.
+        </p>
+      </div>
+      <button class="secondary" id="refreshStudents">Làm mới danh sách</button>
+    </div>
+
+    <div id="studentList" class="muted">Đang tải danh sách học viên...</div>
+    <p id="studentMsg" class="muted" role="status"></p>
+  </div>
+
 </section>
-
 </main>
 
 <footer>© Tiếng Trung Hồng Anh Hanna · HSK 3.0 Test Center</footer>
 
 <script type="module">
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
@@ -202,10 +315,16 @@ import {
   collection,
   getDocs,
   addDoc,
-  serverTimestamp
+  serverTimestamp,
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-// CẤU HÌNH FIREBASE CỦA HỒNG ANH HANNA
+
+/* 1. KẾT NỐI FIREBASE */
+
 const firebaseConfig = {
   apiKey: "AIzaSyCNKmnPsSqhCJZuh7usxZxb0xfpBfphJwM",
   authDomain: "hong-anh-hanna-hsk.firebaseapp.com",
@@ -215,7 +334,6 @@ const firebaseConfig = {
   appId: "1:877452625557:web:5af784f58ebb24d0c8bd9c"
 };
 
-// UID TÀI KHOẢN GIÁO VIÊN
 const TEACHER_UID = "nJGx5uMvdmZgD1qHO97OcfkIDAh2";
 
 const app = initializeApp(firebaseConfig);
@@ -223,16 +341,12 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const levels = [
-  "HSK 1",
-  "HSK 2",
-  "HSK 3",
-  "HSK 4",
-  "HSK 5",
-  "HSK 6",
-  "HSK 7–9"
+  "HSK 1","HSK 2","HSK 3","HSK 4","HSK 5","HSK 6","HSK 7–9"
 ];
 
-// CÂU HỎI MẪU
+
+/* 2. CÂU HỎI MẪU */
+
 const sample = [
   {
     level:"HSK 1",
@@ -264,16 +378,25 @@ const sample = [
   }
 ];
 
+
+/* 3. BIẾN HỆ THỐNG */
+
 let cloudQuestions = [];
 let questions = [];
 let index = 0;
 let answers = {};
 let currentLevel = "";
 let currentUser = null;
+let currentProfile = null;
+let isApproved = false;
 
 const $ = id => document.getElementById(id);
 
-// CHUYỂN TRANG
+const isTeacher = user => !!user && user.uid === TEACHER_UID;
+
+
+/* 4. CHUYỂN TRANG */
+
 function show(view) {
   document.querySelectorAll(".view").forEach(x => {
     x.classList.add("hidden");
@@ -288,37 +411,77 @@ function show(view) {
 
 document.querySelectorAll("nav button[data-view]").forEach(b => {
   b.onclick = () => {
-    if (b.dataset.view === "teacher" &&
-        (!currentUser || currentUser.uid !== TEACHER_UID)) {
+    const view = b.dataset.view;
+
+    if (view === "teacher" && !isTeacher(currentUser)) {
       show("account");
       return;
     }
 
-    show(b.dataset.view);
+    if (view === "exam" && !isTeacher(currentUser) && !isApproved) {
+      show("account");
+
+      $("authMsg").textContent = currentUser
+        ? "Tài khoản của bạn chưa được giáo viên duyệt. Vui lòng chờ thông báo."
+        : "Vui lòng đăng nhập. Tài khoản mới cần được giáo viên duyệt trước khi làm bài.";
+
+      return;
+    }
+
+    show(view);
   };
 });
 
-// THÔNG BÁO LỖI DỄ HIỂU
+
+/* 5. THÔNG BÁO LỖI */
+
 function friendlyError(error) {
   const code = error?.code || "";
 
   const messages = {
-    "auth/email-already-in-use":"Email này đã được đăng ký. Chị/học viên hãy đăng nhập.",
+    "auth/email-already-in-use":"Email này đã được đăng ký. Hãy đăng nhập.",
     "auth/invalid-email":"Địa chỉ email chưa đúng định dạng.",
     "auth/weak-password":"Mật khẩu cần có ít nhất 6 ký tự.",
     "auth/invalid-credential":"Email hoặc mật khẩu không chính xác.",
-    "auth/user-not-found":"Không tìm thấy tài khoản. Hãy kiểm tra email hoặc đăng ký mới.",
+    "auth/user-not-found":"Không tìm thấy tài khoản.",
     "auth/wrong-password":"Mật khẩu không chính xác.",
     "auth/too-many-requests":"Có quá nhiều lần thử. Vui lòng chờ rồi thử lại.",
     "permission-denied":"Firebase đang từ chối quyền truy cập. Cần kiểm tra Firestore Rules.",
-    "unavailable":"Không kết nối được Firebase. Hãy kiểm tra mạng rồi thử lại."
+    "unavailable":"Không kết nối được Firebase. Hãy kiểm tra mạng."
   };
 
   return messages[code] ||
     ("Có lỗi xảy ra: " + (error?.message || "Vui lòng thử lại."));
 }
 
-// ĐĂNG KÝ
+
+/* 6. TẠO HỒ SƠ HỌC VIÊN */
+
+async function ensureStudentProfile(user) {
+  const profileRef = doc(db, "users", user.uid);
+  const snap = await getDoc(profileRef);
+
+  if (!snap.exists()) {
+    const profile = {
+      email: user.email || "",
+      status: "pending",
+      createdAt: serverTimestamp()
+    };
+
+    await setDoc(profileRef, profile);
+
+    return {
+      email:user.email || "",
+      status:"pending"
+    };
+  }
+
+  return snap.data();
+}
+
+
+/* 7. ĐĂNG KÝ */
+
 $("registerBtn").onclick = async () => {
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
@@ -337,15 +500,21 @@ $("registerBtn").onclick = async () => {
 
   try {
     await createUserWithEmailAndPassword(auth, email, password);
-    $("authMsg").textContent = "Đăng ký thành công! Tài khoản đã được đăng nhập.";
+
+    $("authMsg").textContent =
+      "Đăng ký thành công. Tài khoản đang chờ giáo viên duyệt.";
+
   } catch (e) {
     $("authMsg").textContent = friendlyError(e);
+
   } finally {
     $("registerBtn").disabled = false;
   }
 };
 
-// ĐĂNG NHẬP
+
+/* 8. ĐĂNG NHẬP */
+
 $("loginBtn").onclick = async () => {
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
@@ -359,92 +528,307 @@ $("loginBtn").onclick = async () => {
 
   try {
     await signInWithEmailAndPassword(auth, email, password);
-    $("authMsg").textContent = "Đăng nhập thành công!";
+
+    $("authMsg").textContent =
+      "Đăng nhập thành công. Website đang kiểm tra trạng thái duyệt.";
+
   } catch (e) {
     $("authMsg").textContent = friendlyError(e);
+
   } finally {
     $("loginBtn").disabled = false;
   }
 };
 
-// ĐĂNG XUẤT
+
+/* 9. ĐĂNG XUẤT */
+
 $("logoutBtn").onclick = async () => {
   try {
     await signOut(auth);
     $("authMsg").textContent = "Bạn đã đăng xuất.";
+
   } catch (e) {
     $("authMsg").textContent = friendlyError(e);
   }
 };
 
-// THEO DÕI TRẠNG THÁI TÀI KHOẢN
+
+/* 10. KIỂM TRA TÀI KHOẢN KHI ĐĂNG NHẬP */
+
 onAuthStateChanged(auth, async user => {
   currentUser = user;
+  currentProfile = null;
+  isApproved = false;
 
-  const isTeacher = !!user && user.uid === TEACHER_UID;
+  const teacher = isTeacher(user);
 
-  $("accountStatus").textContent = user
-    ? `Đã đăng nhập: ${user.email}${isTeacher ? " · Giáo viên" : " · Học viên"}`
-    : "Bạn chưa đăng nhập.";
-
-  $("teacherNav").classList.toggle("hidden", !isTeacher);
+  $("teacherNav").classList.toggle("hidden", !teacher);
   $("signedInBox").classList.toggle("hidden", !user);
   $("signedInEmail").textContent = user?.email || "";
+  $("approvalNotice").classList.add("hidden");
 
-  if (user) {
-    $("accountNav").textContent = "Tài khoản";
+  if (!user) {
+    $("accountStatus").textContent = "Bạn chưa đăng nhập.";
+    $("accountNav").textContent = "Đăng nhập / Đăng ký";
+
+    cloudQuestions = [];
+    renderLevels();
+    return;
+  }
+
+  $("accountNav").textContent = "Tài khoản";
+
+  if (teacher) {
+    isApproved = true;
+
+    $("accountStatus").textContent =
+      `Đã đăng nhập: ${user.email} · Giáo viên`;
 
     try {
       await loadCloudQuestions();
+      await loadStudents();
+
+    } catch (e) {
+      console.error(e);
+      $("teacherMsg").textContent = friendlyError(e);
+    }
+
+  } else {
+    $("accountStatus").textContent =
+      `Đã đăng nhập: ${user.email} · Học viên`;
+
+    try {
+      currentProfile = await ensureStudentProfile(user);
+
+      isApproved = currentProfile.status === "approved";
+
+      if (isApproved) {
+        $("approvalNotice").textContent =
+          "Tài khoản đã được giáo viên duyệt. Bạn có thể làm bài kiểm tra.";
+
+        $("approvalNotice").classList.remove("hidden");
+
+        await loadCloudQuestions();
+
+      } else {
+        const message = currentProfile.status === "blocked"
+          ? "Tài khoản hiện đã bị khóa quyền làm bài. Vui lòng liên hệ giáo viên."
+          : "Tài khoản của bạn đang chờ giáo viên duyệt. Bạn chưa thể làm bài kiểm tra.";
+
+        $("approvalNotice").textContent = message;
+        $("approvalNotice").classList.remove("hidden");
+
+        cloudQuestions = [];
+      }
+
     } catch (e) {
       console.error(e);
       $("authMsg").textContent = friendlyError(e);
+      cloudQuestions = [];
     }
-  } else {
-    $("accountNav").textContent = "Đăng nhập / Đăng ký";
-    cloudQuestions = [];
   }
 
   renderLevels();
 });
 
-// TẢI CÂU HỎI TỪ FIRESTORE
+
+/* 11. TẢI CÂU HỎI TỪ FIREBASE */
+
 async function loadCloudQuestions() {
   const snap = await getDocs(collection(db, "questions"));
 
   cloudQuestions = snap.docs.map(d => ({
-    id: d.id,
+    id:d.id,
     ...d.data()
   }));
 
   renderLevels();
 }
 
-// KẾT HỢP CÂU HỎI MẪU VÀ CÂU HỎI TRÊN FIREBASE
-function allQ() {
-  return [...sample, ...cloudQuestions];
+
+/* 12. GIÁO VIÊN QUẢN LÝ HỌC VIÊN */
+
+async function loadStudents() {
+  if (!isTeacher(currentUser)) return;
+
+  const list = $("studentList");
+  list.textContent = "Đang tải danh sách học viên...";
+
+  try {
+    const snap = await getDocs(collection(db, "users"));
+
+    const students = snap.docs
+      .map(d => ({
+        uid:d.id,
+        ...d.data()
+      }))
+      .filter(s => s.uid !== TEACHER_UID)
+      .sort((a,b) =>
+        (a.email || "").localeCompare(b.email || "")
+      );
+
+    list.innerHTML = "";
+
+    if (!students.length) {
+      list.textContent = "Chưa có học viên đăng ký.";
+      return;
+    }
+
+    students.forEach(student => {
+      const row = document.createElement("div");
+      row.className = "student-row";
+
+      const info = document.createElement("div");
+      info.className = "student-email";
+
+      const email = document.createElement("strong");
+      email.textContent = student.email || "(Không có email)";
+
+      const status = document.createElement("div");
+      status.className = "muted";
+
+      status.textContent =
+        student.status === "approved"
+          ? "Đã được duyệt"
+          : student.status === "blocked"
+          ? "Đã khóa"
+          : "Chờ duyệt";
+
+      info.append(email,status);
+
+      const actions = document.createElement("div");
+
+      const badge = document.createElement("span");
+
+      badge.className =
+        "pill " +
+        (student.status === "approved"
+          ? "approved"
+          : student.status === "blocked"
+          ? "blocked"
+          : "");
+
+      badge.textContent =
+        student.status === "approved"
+          ? "Đã duyệt"
+          : student.status === "blocked"
+          ? "Đã khóa"
+          : "Chờ duyệt";
+
+      actions.appendChild(badge);
+
+      if (student.status !== "approved") {
+        const approve = document.createElement("button");
+
+        approve.className = "success";
+        approve.style.marginLeft = "8px";
+        approve.textContent = "Duyệt";
+
+        approve.onclick = async () => {
+          approve.disabled = true;
+
+          try {
+            await updateDoc(
+              doc(db, "users", student.uid),
+              {status:"approved"}
+            );
+
+            $("studentMsg").textContent =
+              "Đã duyệt tài khoản " + (student.email || "") + ".";
+
+            await loadStudents();
+
+          } catch (e) {
+            $("studentMsg").textContent = friendlyError(e);
+            approve.disabled = false;
+          }
+        };
+
+        actions.appendChild(approve);
+      }
+
+      if (student.status !== "blocked") {
+        const block = document.createElement("button");
+
+        block.className = "danger";
+        block.style.marginLeft = "8px";
+        block.textContent = "Khóa";
+
+        block.onclick = async () => {
+          block.disabled = true;
+
+          try {
+            await updateDoc(
+              doc(db, "users", student.uid),
+              {status:"blocked"}
+            );
+
+            $("studentMsg").textContent =
+              "Đã khóa tài khoản " + (student.email || "") + ".";
+
+            await loadStudents();
+
+          } catch (e) {
+            $("studentMsg").textContent = friendlyError(e);
+            block.disabled = false;
+          }
+        };
+
+        actions.appendChild(block);
+      }
+
+      row.append(info,actions);
+      list.appendChild(row);
+    });
+
+  } catch (e) {
+    list.textContent = friendlyError(e);
+  }
 }
 
-// HIỂN THỊ CÁC CẤP ĐỘ
+$("refreshStudents").onclick = loadStudents;
+
+
+/* 13. HIỂN THỊ CẤP ĐỘ HSK */
+
+function allQ() {
+  return [...sample,...cloudQuestions];
+}
+
 function renderLevels() {
-  $("levels").innerHTML = levels.map(l => `
-    <button class="level" data-level="${l}">
-      <strong>${l}</strong>
+  $("levels").innerHTML = levels.map(level => `
+    <button class="level" data-level="${level}">
+      <strong>${level}</strong>
       <span>Chọn cấp độ để luyện tập</span>
     </button>
   `).join("");
 
-  document.querySelectorAll("[data-level]").forEach(b => {
-    b.onclick = () => start(b.dataset.level);
+  document.querySelectorAll("[data-level]").forEach(button => {
+    button.onclick = () => start(button.dataset.level);
   });
 }
 
-// BẮT ĐẦU BÀI KIỂM TRA
+
+/* 14. BẮT ĐẦU BÀI KIỂM TRA */
+
 function start(level) {
   if (!currentUser) {
     $("authMsg").textContent =
-      "Vui lòng đăng nhập hoặc đăng ký tài khoản trước khi làm bài.";
+      "Vui lòng đăng nhập. Tài khoản mới cần được giáo viên duyệt trước khi làm bài.";
+
     show("account");
+    return;
+  }
+
+  if (!isTeacher(currentUser) && !isApproved) {
+    show("account");
+
+    $("authMsg").textContent =
+      currentProfile?.status === "blocked"
+        ? "Tài khoản đã bị khóa quyền làm bài. Vui lòng liên hệ giáo viên."
+        : "Tài khoản đang chờ giáo viên duyệt. Bạn chưa thể làm bài kiểm tra.";
+
     return;
   }
 
@@ -469,40 +853,9 @@ function start(level) {
   renderQuestion();
 }
 
-// HIỂN THỊ CÂU HỎI
-function renderQuestion() {
-  const q = questions[index];
 
-  $("progress").textContent =
-    `Câu ${index + 1}/${questions.length}`;
+/* 15. HIỂN THỊ CÂU HỎI */
 
-  $("scoreLive").textContent =
-    Object.keys(answers).length + "/" + questions.length;
-
-  $("quizArea").innerHTML =
-    `<div class="question">${escapeHtml(q.q)}</div>` +
-    q.a.map((v, i) => `
-      <label class="choice">
-        <input type="radio" name="answer" value="${i}"
-          ${answers[index] === i ? "checked" : ""}>
-        ${"ABCD"[i]}. ${escapeHtml(v)}
-      </label>
-    `).join("");
-
-  document.querySelectorAll('input[name="answer"]').forEach(r => {
-    r.onchange = () => {
-      answers[index] = Number(r.value);
-      $("scoreLive").textContent =
-        Object.keys(answers).length + "/" + questions.length;
-    };
-  });
-
-  $("prev").disabled = index === 0;
-  $("next").textContent =
-    index === questions.length - 1 ? "Nộp bài" : "Câu tiếp theo";
-}
-
-// BẢO VỆ NỘI DUNG HTML KHI HIỂN THỊ
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;",
@@ -513,7 +866,42 @@ function escapeHtml(value) {
   }[ch]));
 }
 
-// CHUYỂN CÂU
+function renderQuestion() {
+  const q = questions[index];
+
+  $("progress").textContent =
+    `Câu ${index+1}/${questions.length}`;
+
+  $("scoreLive").textContent =
+    Object.keys(answers).length + "/" + questions.length;
+
+  $("quizArea").innerHTML =
+    `<div class="question">${escapeHtml(q.q)}</div>` +
+    q.a.map((v,i) => `
+      <label class="choice">
+        <input type="radio" name="answer" value="${i}"
+          ${answers[index]===i ? "checked" : ""}>
+        ${"ABCD"[i]}. ${escapeHtml(v)}
+      </label>
+    `).join("");
+
+  document.querySelectorAll('input[name="answer"]').forEach(r => {
+    r.onchange = () => {
+      answers[index] = Number(r.value);
+
+      $("scoreLive").textContent =
+        Object.keys(answers).length + "/" + questions.length;
+    };
+  });
+
+  $("prev").disabled = index === 0;
+
+  $("next").textContent =
+    index === questions.length-1
+      ? "Nộp bài"
+      : "Câu tiếp theo";
+}
+
 $("prev").onclick = () => {
   if (index > 0) {
     index--;
@@ -522,7 +910,7 @@ $("prev").onclick = () => {
 };
 
 $("next").onclick = () => {
-  if (index < questions.length - 1) {
+  if (index < questions.length-1) {
     index++;
     renderQuestion();
   } else {
@@ -530,11 +918,20 @@ $("next").onclick = () => {
   }
 };
 
-// NỘP BÀI VÀ LƯU KẾT QUẢ
+
+/* 16. NỘP BÀI VÀ LƯU KẾT QUẢ */
+
 async function finish() {
-  const correct = questions.reduce((s, q, i) => {
-    return s + (answers[i] === q.c ? 1 : 0);
-  }, 0);
+  if (!currentUser || (!isTeacher(currentUser) && !isApproved)) {
+    alert("Tài khoản chưa được duyệt nên không thể nộp bài.");
+    show("account");
+    return;
+  }
+
+  const correct = questions.reduce(
+    (sum,q,i) => sum + (answers[i] === q.c ? 1 : 0),
+    0
+  );
 
   const score = Number(
     (correct / questions.length * 10).toFixed(1)
@@ -545,24 +942,25 @@ async function finish() {
   $("next").classList.add("hidden");
   $("result").classList.remove("hidden");
 
-  $("result").innerHTML =
-    `<h2>Kết quả: ${correct}/${questions.length}</h2>
+  $("result").innerHTML = `
+    <h2>Kết quả: ${correct}/${questions.length}</h2>
     <p>Bạn đạt ${score}/10 điểm.</p>
-    <p class="muted" id="saveStatus">Đang lưu kết quả...</p>` +
-
-    questions.map((q, i) => `
-      <div class="feedback ${answers[i] === q.c ? "good" : "bad"}">
-        <b>Câu ${i + 1}: ${answers[i] === q.c ? "Chính xác" : "Chưa chính xác"}</b>
-        <br>
-        Đáp án: ${"ABCD"[q.c]}. ${escapeHtml(q.a[q.c])}
-        <br>
-        <small>${escapeHtml(q.why || "")}</small>
-      </div>
-    `).join("") +
-
-    `<button class="primary" id="backHome" style="margin-top:14px">
+    <p class="muted" id="saveStatus">Đang lưu kết quả...</p>
+    ${
+      questions.map((q,i) => `
+        <div class="feedback ${answers[i]===q.c ? "good" : "bad"}">
+          <b>Câu ${i+1}: ${answers[i]===q.c ? "Chính xác" : "Chưa chính xác"}</b>
+          <br>
+          Đáp án: ${"ABCD"[q.c]}. ${escapeHtml(q.a[q.c])}
+          <br>
+          <small>${escapeHtml(q.why || "")}</small>
+        </div>
+      `).join("")
+    }
+    <button class="primary" id="backHome" style="margin-top:14px">
       Về trang chủ
-    </button>`;
+    </button>
+  `;
 
   $("backHome").onclick = () => {
     show("home");
@@ -570,34 +968,39 @@ async function finish() {
   };
 
   try {
-    await addDoc(collection(db, "results"), {
-      uid: currentUser.uid,
-      email: currentUser.email || "",
-      level: currentLevel,
-      totalQuestions: questions.length,
-      correctAnswers: correct,
-      score: score,
-      answers: questions.map((q, i) => ({
-        question: q.q,
-        selected: answers[i] ?? null,
-        correct: q.c
+    await addDoc(collection(db,"results"), {
+      uid:currentUser.uid,
+      email:currentUser.email || "",
+      level:currentLevel,
+      totalQuestions:questions.length,
+      correctAnswers:correct,
+      score:score,
+
+      answers:questions.map((q,i) => ({
+        question:q.q,
+        selected:answers[i] ?? null,
+        correct:q.c
       })),
-      createdAt: serverTimestamp()
+
+      createdAt:serverTimestamp()
     });
 
     $("saveStatus").textContent =
-      "Đã lưu kết quả vào tài khoản của bạn. Bạn có thể đăng nhập trên thiết bị khác để tiếp tục sử dụng tài khoản.";
+      "Đã lưu kết quả vào tài khoản của bạn.";
 
-  } catch (e) {
+  } catch(e) {
     console.error(e);
+
     $("saveStatus").textContent =
       "Chưa lưu được kết quả: " + friendlyError(e);
   }
 }
 
-// GIÁO VIÊN THÊM CÂU HỎI
+
+/* 17. GIÁO VIÊN THÊM CÂU HỎI */
+
 $("addQuestion").onclick = async () => {
-  if (!currentUser || currentUser.uid !== TEACHER_UID) {
+  if (!isTeacher(currentUser)) {
     $("teacherMsg").textContent =
       "Chỉ tài khoản giáo viên được phép thêm câu hỏi.";
     return;
@@ -605,12 +1008,9 @@ $("addQuestion").onclick = async () => {
 
   const q = $("newQ").value.trim();
 
-  const opts = [
-    $("a").value,
-    $("b").value,
-    $("c").value,
-    $("d").value
-  ].map(x => x.trim());
+  const opts = ["a","b","c","d"].map(id =>
+    $(id).value.trim()
+  );
 
   if (!q || opts.some(x => !x)) {
     $("teacherMsg").textContent =
@@ -621,34 +1021,38 @@ $("addQuestion").onclick = async () => {
   $("addQuestion").disabled = true;
 
   try {
-    await addDoc(collection(db, "questions"), {
-      level: $("newLevel").value,
-      q: q,
-      a: opts,
-      c: Number($("correct").value),
-      why: "Câu hỏi do giáo viên thêm.",
-      createdAt: serverTimestamp(),
-      createdBy: currentUser.uid
+    await addDoc(collection(db,"questions"), {
+      level:$("newLevel").value,
+      q:q,
+      a:opts,
+      c:Number($("correct").value),
+      why:"Câu hỏi do giáo viên thêm.",
+      createdAt:serverTimestamp(),
+      createdBy:currentUser.uid
     });
 
     $("teacherMsg").textContent =
-      "Đã lưu câu hỏi lên hệ thống. Học viên đăng nhập có thể xem câu hỏi này.";
+      "Đã lưu câu hỏi lên hệ thống.";
 
     $("newQ").value = "";
-    ["a", "b", "c", "d"].forEach(id => {
+
+    ["a","b","c","d"].forEach(id => {
       $(id).value = "";
     });
 
     await loadCloudQuestions();
 
-  } catch (e) {
+  } catch(e) {
     $("teacherMsg").textContent = friendlyError(e);
+
   } finally {
     $("addQuestion").disabled = false;
   }
 };
 
-// KHỞI TẠO GIAO DIỆN
+
+/* 18. KHỞI ĐỘNG WEBSITE */
+
 renderLevels();
 
 </script>
