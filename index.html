@@ -104,6 +104,16 @@ footer{border-top:1px solid var(--line);background:#102f55;color:#eaf0f6}
 footer a{color:#f2d18b}
 @media(max-width:760px){.hero-home{grid-template-columns:1fr}.hero-image{min-height:0;max-height:330px}.hero-copy{padding:22px}.profile-layout{grid-template-columns:1fr}.profile-photo{max-width:260px}.wrap{padding:0 12px}}
 
+
+.import-card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#fff}
+.import-card h3{color:var(--navy);margin-bottom:8px}
+.import-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.import-card textarea{min-height:62px}
+.import-card .import-q{min-height:76px}
+.import-card .import-meta{font-size:13px;color:var(--muted);margin-bottom:8px}
+.import-card .import-remove{background:#9c3434}
+@media(max-width:600px){.import-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -309,6 +319,23 @@ footer a{color:#f2d18b}
     <p id="teacherMsg" class="muted" role="status"></p>
   </div>
 
+  <div class="panel" id="bulkImportPanel">
+    <h2>Nhập câu hỏi hàng loạt từ file</h2>
+    <p class="muted">Tải đề thi Word, Excel hoặc PDF. Hệ thống sẽ trích xuất nội dung, nhận diện câu hỏi và phương án, sau đó cho chị xem trước và chỉnh sửa trước khi lưu vào ngân hàng HSK.</p>
+    <div class="notice-gold">Hỗ trợ .xlsx, .xls, .docx và PDF có lớp văn bản. PDF scan chưa có lớp văn bản sẽ cần bước OCR bổ sung ở giai đoạn tiếp theo. Không có câu hỏi nào được lưu trước khi chị xác nhận.</div>
+    <label>Chọn cấp độ áp dụng cho câu hỏi nhập vào</label>
+    <select id="bulkImportLevel"><option>HSK 1</option><option>HSK 2</option><option>HSK 3</option><option>HSK 4</option><option>HSK 5</option><option>HSK 6</option><option>HSK 7–9</option></select>
+    <label>Chọn file đề thi</label>
+    <input id="bulkImportFile" type="file" accept=".xlsx,.xls,.docx,.pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf">
+    <div class="row">
+      <button class="primary" id="analyzeImportFile" type="button">Đọc file và tạo bản xem trước</button>
+      <button class="secondary" id="clearImportPreview" type="button">Xóa bản xem trước</button>
+    </div>
+    <p id="bulkImportStatus" class="muted" role="status"></p>
+    <div id="bulkImportPreview" class="hidden" style="margin-top:16px"></div>
+    <button class="success hidden" id="confirmBulkImport" type="button" style="margin-top:14px">Xác nhận nhập câu hỏi vào ngân hàng</button>
+  </div>
+
   <div class="panel">
     <h2>Tạo bài tập nghe HSK 3.0</h2>
     <p class="muted">Giáo viên có thể tạo 8 dạng bài nghe. Mỗi câu chọn MP3 hoặc TTS. Các dạng có đáp án khách quan được chấm tự động; câu trả lời tự do sẽ chuyển sang chờ giáo viên chấm.</p>
@@ -397,7 +424,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   getFirestore, collection, getDocs, addDoc, serverTimestamp,
-  doc, getDoc, setDoc, updateDoc, deleteDoc
+  doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -932,11 +959,211 @@ $("addQuestion").onclick = async () => {
   finally { $("addQuestion").disabled = false; }
 };
 
+// ===== NHẬP CÂU HỎI HÀNG LOẠT: EXCEL / WORD / PDF =====
+let bulkImportQuestions = [];
+let bulkImportSourceName = "";
+
+function normalizeImportText(value) {
+  return String(value ?? "").replace(/\u00a0/g, " ").replace(/[\t ]+/g, " ").trim();
+}
+
+function parseAnswerKey(text) {
+  const map = {};
+  const source = String(text || "");
+  const patterns = [/(?:đáp\s*án|answer\s*key|答案)\s*[:：]?([\s\S]{0,2500})/i];
+  let section = "";
+  for (const re of patterns) { const m = source.match(re); if (m) { section = m[1]; break; } }
+  const target = section || source;
+  const re = /(?:^|[\s,;，；])(?:câu\s*)?(\d{1,3})\s*[.、:：)）]?\s*([ABCD])\b/gi;
+  let m;
+  while ((m = re.exec(target)) !== null) map[Number(m[1])] = "ABCD".indexOf(m[2].toUpperCase());
+  return map;
+}
+
+function parseQuestionText(rawText) {
+  const text = String(rawText || "").replace(/\r/g, "\n").replace(/[\u200b\ufeff]/g, "");
+  const answerMap = parseAnswerKey(text);
+  const lines = text.split("\n").map(normalizeImportText).filter(Boolean);
+  const questions = [];
+  let current = null;
+  let trailingAnswerSection = false;
+  const startRe = /^(?:(?:第\s*)?(?:câu\s*)?(\d{1,3})\s*(?:题|問|问)?\s*[.、．:：)）]\s*(.+)|第\s*(\d{1,3})\s*[题問问：:]\s*(.+))$/i;
+  const optionRe = /^\s*([ABCD])\s*[.、．:：)）]\s*(.*)$/i;
+  const answerRe = /^(?:đáp\s*án|answer|答案)\s*[:：]?\s*([ABCD])\b/i;
+  const flush = () => {
+    if (current && current.q) {
+      current.q = current.q.trim();
+      current.a = current.options.map(x => x.trim());
+      if (current.a.length === 4 && current.a.every(Boolean)) {
+        const keyed = answerMap[current.number];
+        if (Number.isInteger(keyed)) current.c = keyed;
+        questions.push({q:current.q,a:current.a,c:Number.isInteger(current.c)?current.c:0,why:current.why||"",_hasAnswer:Number.isInteger(current.c)||Number.isInteger(keyed),_number:current.number});
+      }
+    }
+    current = null;
+  };
+  for (const line of lines) {
+    if (/^(?:đáp\s*án|answer\s*key|答案)\s*[:：]?$/i.test(line)) { flush(); trailingAnswerSection = true; continue; }
+    if (trailingAnswerSection) {
+      const pairs = line.matchAll(/(?:câu\s*)?(\d{1,3})\s*[.、:：)）]?\s*([ABCD])\b/gi);
+      for (const p of pairs) answerMap[Number(p[1])] = "ABCD".indexOf(p[2].toUpperCase());
+      continue;
+    }
+    const opt = line.match(optionRe);
+    if (opt && current) { current.options["ABCD".indexOf(opt[1].toUpperCase())] = opt[2]; continue; }
+    const ans = line.match(answerRe);
+    if (ans && current) { current.c = "ABCD".indexOf(ans[1].toUpperCase()); continue; }
+    const start = line.match(startRe);
+    if (start) {
+      flush();
+      current = {number:Number(start[1] || start[3]),q:start[2] || start[4],options:["","","",""],c:null,why:""};
+      continue;
+    }
+    if (current) {
+      if (/^(?:解析|解释|giải thích|lời giải)\s*[:：]/i.test(line)) current.why = line.replace(/^[^:：]+[:：]\s*/, "");
+      else if (!current.options.some(Boolean)) current.q += "\n" + line;
+      else {
+        const empty = current.options.findIndex(x => !x);
+        if (empty >= 0) current.options[empty] = line;
+      }
+    }
+  }
+  flush();
+  // Apply answer-key values collected from the whole document, including a key placed after the questions.
+  questions.forEach(q => { if (Number.isInteger(answerMap[q._number])) { q.c=answerMap[q._number]; q._hasAnswer=true; } });
+  return questions;
+}
+
+async function loadImportLibrary(name) {
+  if (name === "xlsx") { const m=await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm"); return m.default || m; }
+  if (name === "mammoth") { const m=await import("https://cdn.jsdelivr.net/npm/mammoth@1.9.0/+esm"); return m.default || m; }
+  if (name === "pdfjs") { const m=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs"); return m.default || m; }
+  if (name === "tesseract") { const m=await import("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js"); return m.default || m; }
+  throw new Error("Không nhận diện được thư viện đọc file.");
+}
+
+async function extractExcelText(file) {
+  const XLSX = await loadImportLibrary("xlsx");
+  const data = await file.arrayBuffer();
+  const workbook = XLSX.read(data, {type:"array"});
+  return workbook.SheetNames.map(sheetName => {
+    const sheet = workbook.Sheets[sheetName];
+    return XLSX.utils.sheet_to_csv(sheet, {FS:"\t", blankrows:false});
+  }).join("\n\n");
+}
+
+async function extractWordText(file) {
+  const mammoth = await loadImportLibrary("mammoth");
+  const result = await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+  return result.value || "";
+}
+
+async function extractPdfText(file) {
+  const pdfjs = await loadImportLibrary("pdfjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+  const pdf = await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
+  const pages = [];
+  for (let pageNo=1; pageNo<=pdf.numPages; pageNo++) {
+    const page = await pdf.getPage(pageNo);
+    const content = await page.getTextContent();
+    const text = content.items.map(item => (item.str || "") + (item.hasEOL ? "\n" : " ")).join("");
+    pages.push(text);
+  }
+  return pages.join("\n");
+}
+
+async function extractFileText(file) {
+  const ext = file.name.split(".").pop().toLowerCase();
+  if (ext === "xlsx" || ext === "xls") return await extractExcelText(file);
+  if (ext === "docx") return await extractWordText(file);
+  if (ext === "pdf") return await extractPdfText(file);
+  throw new Error("Định dạng chưa hỗ trợ. Chị chọn .xlsx, .xls, .docx hoặc .pdf.");
+}
+
+function parseTabularQuestions(text) {
+  const raw = String(text||"");
+  const delimiter = raw.includes("\t") ? "\t" : ",";
+  const rows = raw.split(/\r?\n/).map(line=>line.split(delimiter).map(normalizeImportText));
+  const headerIndex = rows.findIndex(row => row.some(c=>/câu hỏi|question|题目/i.test(c)) && row.some(c=>/đáp án a|option a|a\b/i.test(c)));
+  if (headerIndex < 0) return [];
+  const headers = rows[headerIndex].map(x=>x.toLowerCase());
+  const findCol = patterns => headers.findIndex(h=>patterns.some(p=>p.test(h)));
+  const qi=findCol([/câu hỏi/,/question/,/题目/]), ai=findCol([/đáp án a/,/option a/,/^a$/]), bi=findCol([/đáp án b/,/option b/,/^b$/]), ci=findCol([/đáp án c/,/option c/,/^c$/]), di=findCol([/đáp án d/,/option d/,/^d$/]), keyi=findCol([/đáp án đúng/,/correct/,/answer key/,/^key$/]), whi=findCol([/giải thích/,/explanation/,/why/]);
+  return rows.slice(headerIndex+1).filter(r=>r[qi]&&r[ai]&&r[bi]&&r[ci]&&r[di]).map(r=>({q:r[qi],a:[r[ai],r[bi],r[ci],r[di]],c:Math.max(0,"ABCD".indexOf((r[keyi]||"A").trim().toUpperCase().replace(/[^ABCD]/g,""))),why:whi>=0?(r[whi]||""):"",_hasAnswer:keyi>=0&&!!r[keyi]}));
+}
+
+function renderBulkImportPreview() {
+  const area = $("bulkImportPreview");
+  if (!bulkImportQuestions.length) { area.classList.add("hidden"); $("confirmBulkImport").classList.add("hidden"); return; }
+  area.classList.remove("hidden");
+  area.innerHTML = `<h3>Đã nhận diện ${bulkImportQuestions.length} câu hỏi</h3><p class="muted">Chị kiểm tra nội dung, bốn phương án và đáp án đúng. Những câu chưa nhận diện được đáp án sẽ mặc định A để chị chọn lại trước khi nhập.</p>`;
+  bulkImportQuestions.forEach((q,i)=>{
+    const card=document.createElement("div"); card.className="import-card";
+    card.innerHTML=`<div class="import-meta">Câu ${i+1} · ${q._hasAnswer?"Đã nhận diện đáp án":"Cần kiểm tra đáp án"}</div><label>Nội dung câu hỏi</label><textarea class="import-q" data-import-field="q" data-import-index="${i}"></textarea><div class="import-grid">${[0,1,2,3].map(n=>`<div><label>Phương án ${"ABCD"[n]}</label><textarea data-import-field="a${n}" data-import-index="${i}"></textarea></div>`).join("")}</div><label>Đáp án đúng</label><select data-import-field="c" data-import-index="${i}">${[0,1,2,3].map(n=>`<option value="${n}">${"ABCD"[n]}</option>`).join("")}</select><label>Giải thích</label><textarea data-import-field="why" data-import-index="${i}"></textarea><button type="button" class="import-remove" data-import-remove="${i}">Loại câu này khỏi danh sách</button>`;
+    area.appendChild(card);
+    card.querySelector('[data-import-field="q"]').value=q.q;
+    [0,1,2,3].forEach(n=>card.querySelector(`[data-import-field="a${n}"]`).value=q.a[n]||"");
+    card.querySelector('[data-import-field="c"]').value=String(q.c??0);
+    card.querySelector('[data-import-field="why"]').value=q.why||"";
+  });
+  area.querySelectorAll("[data-import-field]").forEach(el=>el.onchange=()=>{
+    const i=Number(el.dataset.importIndex),field=el.dataset.importField;
+    if(field==="q"||field==="why")bulkImportQuestions[i][field]=el.value;
+    else if(field==="c")bulkImportQuestions[i].c=Number(el.value);
+    else {const n=Number(field.slice(1));bulkImportQuestions[i].a[n]=el.value;}
+  });
+  area.querySelectorAll("[data-import-remove]").forEach(btn=>btn.onclick=()=>{bulkImportQuestions.splice(Number(btn.dataset.importRemove),1);renderBulkImportPreview();});
+  $("confirmBulkImport").classList.remove("hidden");
+}
+
+$("analyzeImportFile").onclick = async () => {
+  if (!isTeacher(currentUser)) { $("bulkImportStatus").textContent="Chỉ giáo viên mới được nhập câu hỏi."; return; }
+  const file=$("bulkImportFile").files?.[0];
+  if(!file){$("bulkImportStatus").textContent="Chị hãy chọn một file trước.";return;}
+  $("analyzeImportFile").disabled=true; $("confirmBulkImport").classList.add("hidden"); $("bulkImportPreview").classList.add("hidden");
+  $("bulkImportStatus").textContent=`Đang đọc ${file.name}...`;
+  try{
+    const text=await extractFileText(file);
+    if(!text.trim()) throw new Error("Không trích xuất được văn bản. PDF scan hoặc ảnh chụp cần bước OCR riêng.");
+    let parsed=parseTabularQuestions(text);
+    if(!parsed.length) parsed=parseQuestionText(text);
+    if(!parsed.length) throw new Error("Chưa nhận diện được câu hỏi trắc nghiệm đủ 4 phương án. Hãy kiểm tra file có đánh số câu và ghi lựa chọn A/B/C/D rõ ràng.");
+    bulkImportQuestions=parsed.map(q=>({...q,level:$("bulkImportLevel").value})); bulkImportSourceName=file.name;
+    $("bulkImportStatus").textContent=`Đã đọc ${file.name}. Nhận diện được ${parsed.length} câu hỏi; chưa lưu vào Firebase.`;
+    renderBulkImportPreview();
+  }catch(e){console.error(e);$("bulkImportStatus").textContent=e.message||"Không đọc được file.";}
+  finally{$("analyzeImportFile").disabled=false;}
+};
+
+$("clearImportPreview").onclick=()=>{bulkImportQuestions=[];bulkImportSourceName="";$("bulkImportPreview").innerHTML="";$("bulkImportPreview").classList.add("hidden");$("confirmBulkImport").classList.add("hidden");$("bulkImportStatus").textContent="Đã xóa bản xem trước. Chưa có dữ liệu nào bị xóa khỏi Firebase.";};
+
+$("confirmBulkImport").onclick=async()=>{
+  if(!isTeacher(currentUser)){ $("bulkImportStatus").textContent="Chỉ giáo viên mới được nhập câu hỏi.";return; }
+  const valid=bulkImportQuestions.filter(q=>q.q.trim()&&q.a.length===4&&q.a.every(x=>String(x||"").trim())&&Number.isInteger(Number(q.c))&&Number(q.c)>=0&&Number(q.c)<=3);
+  if(!valid.length){$("bulkImportStatus").textContent="Không có câu hỏi hợp lệ. Chị kiểm tra nội dung và đủ 4 phương án.";return;}
+  if(valid.length>450){$("bulkImportStatus").textContent="Một lần nhập tối đa 450 câu để tránh vượt giới hạn giao dịch Firebase. Chị chia file thành các phần nhỏ hơn.";return;}
+  if(!confirm(`Chị xác nhận nhập ${valid.length} câu hỏi từ file ${bulkImportSourceName} vào ngân hàng ${$("bulkImportLevel").value}?`))return;
+  $("confirmBulkImport").disabled=true;$("bulkImportStatus").textContent="Đang lưu câu hỏi vào Firebase...";
+  try{
+    const batch=writeBatch(db);
+    valid.forEach(q=>{
+      const ref=doc(collection(db,"questions"));
+      batch.set(ref,{level:$("bulkImportLevel").value,q:q.q.trim(),a:q.a.map(x=>String(x).trim()),c:Number(q.c),why:String(q.why||""),sourceFile:bulkImportSourceName,createdAt:serverTimestamp(),createdBy:currentUser.uid});
+    });
+    await batch.commit();
+    await loadCloudQuestions();
+    $("bulkImportStatus").textContent=`Đã nhập thành công ${valid.length} câu hỏi từ ${bulkImportSourceName}. Ngân hàng câu hỏi đã được cập nhật.`;
+    bulkImportQuestions=[];$("bulkImportPreview").innerHTML="";$("bulkImportPreview").classList.add("hidden");$("confirmBulkImport").classList.add("hidden");$("bulkImportFile").value="";
+  }catch(e){console.error(e);$("bulkImportStatus").textContent="Chưa nhập được dữ liệu: "+friendlyError(e);}
+  finally{$("confirmBulkImport").disabled=false;}
+};
+
+// Refresh teacher listening-question manager (kept inside the module script).
+const refreshTeacherListenButton = $("refreshTeacherListen");
+if (refreshTeacherListenButton) refreshTeacherListenButton.onclick = async () => { await loadListeningQuestions(); renderTeacherListeningManager(); };
+
 renderLevels();
 renderListenLevels();
 </script>
 </body>
 </html>
-// Refresh teacher listening-question manager
-const refreshTeacherListenButton = $("refreshTeacherListen");
-if (refreshTeacherListenButton) refreshTeacherListenButton.onclick = async () => { await loadListeningQuestions(); renderTeacherListeningManager(); };
