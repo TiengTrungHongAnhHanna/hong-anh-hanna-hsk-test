@@ -750,7 +750,7 @@ function renderListeningQuestion(){
   } else if(q.type==="tf"){
     body=["Đúng","Sai"].map((v,i)=>`<label class="listen-option"><input type="radio" name="listenAnswer" value="${i}" ${listenAnswers[listenIndex]===i?"checked":""}>${v}</label>`).join("");
   } else if(q.type==="fill"){
-    const fillSets=q.fillAnswers?.length?q.fillAnswers:[(q.acceptedAnswers||[])];
+    const fillSets=q.fillAnswers?.length?q.fillAnswers.map(x=>Array.isArray(x)?x:String(x).split("|").filter(Boolean)):[(q.acceptedAnswers||[])];
     const current=Array.isArray(listenAnswers[listenIndex])?listenAnswers[listenIndex]:[];
     body=fillSets.map((accepted,i)=>`<div class="listen-field"><label>Chỗ trống ${i+1}</label><input class="listen-fill-answer" data-fill-index="${i}" value="${escapeHtml(current[i]||"")}" placeholder="Nhập đáp án ${i+1}"></div>`).join("");
   } else if(q.type==="match"){
@@ -791,7 +791,7 @@ $("listenNext").onclick=()=>{if(listenIndex<listenQuestions.length-1){listenInde
 function gradeListening(q,answer){
   if(q.type==="mcq"||q.type==="picture"||q.type==="tf")return {graded:true,correct:Number(answer)===Number(q.correctIndex??q.c)};
   if(q.type==="fill") {
-    const sets=q.fillAnswers?.length?q.fillAnswers:[(q.acceptedAnswers||[])];
+    const sets=q.fillAnswers?.length?q.fillAnswers.map(x=>Array.isArray(x)?x:String(x).split("|").filter(Boolean)):[(q.acceptedAnswers||[])];
     const answers=Array.isArray(answer)?answer:[answer??""];
     const checks=sets.map((accepted,i)=>(accepted||[]).some(x=>normalizeAnswer(x)===normalizeAnswer(answers[i]||"")));
     return {graded:true,correct:checks.length>0&&checks.every(Boolean),correctParts:checks.filter(Boolean).length,totalParts:checks.length,partChecks:checks};
@@ -808,7 +808,7 @@ async function finishListening(){
   const score=autoCount?Number((autoCorrect/autoCount*10).toFixed(1)):null;
   $("listenQuizArea").classList.add("hidden");$("listenPrev").classList.add("hidden");$("listenNext").classList.add("hidden");$("listenResult").classList.remove("hidden");
   let resultHtml=`<h2>Đã hoàn thành bài nghe</h2><p>Số câu tự động chấm đúng: ${autoCorrect}/${autoCount}. ${manualCount?`Còn ${manualCount} câu chờ giáo viên chấm.`:""}</p><p>${score===null?"Điểm đang chờ giáo viên chấm.":`Điểm phần tự động: ${score}/10.`}</p><p class="muted" id="listenSaveStatus">Đang lưu kết quả...</p>`;
-  listenQuestions.forEach((q,i)=>{const g=grading[i],ans=listenAnswers[i];let detail="";if(q.type==="mcq")detail=`Đáp án: ${"ABCD"[q.c??q.correctIndex]}. ${escapeHtml((q.a||[])[q.c??q.correctIndex]||"")}`;else if(q.type==="picture")detail=`Đáp án đúng: ${"ABCD"[q.correctIndex??q.c]}. ${escapeHtml(q.options?.[q.correctIndex??q.c]?.label||"")}`;else if(q.type==="tf")detail=`Đáp án đúng: ${(q.correctIndex??q.c)===0?"Đúng":"Sai"}`;else if(q.type==="match")detail=`Đáp án: ${(q.pairs||[]).map(p=>escapeHtml(p.left+" → "+p.right)).join("; ")}`;else if(q.type==="order")detail=`Thứ tự đúng: ${(q.orderItems||[]).map(escapeHtml).join(" → ")}`;else if(q.type==="fill") {const sets=q.fillAnswers?.length?q.fillAnswers:[(q.acceptedAnswers||[])];detail=`Đáp án từng chỗ: ${sets.map((a,j)=>`${j+1}. ${escapeHtml((a||[]).join(" / "))}`).join("; ")}`;}else detail=`Đáp án tham khảo: ${escapeHtml((q.acceptedAnswers||[]).join(" / ")||q.expectedAnswer||"Giáo viên sẽ xem câu trả lời")}`;
+  listenQuestions.forEach((q,i)=>{const g=grading[i],ans=listenAnswers[i];let detail="";if(q.type==="mcq")detail=`Đáp án: ${"ABCD"[q.c??q.correctIndex]}. ${escapeHtml((q.a||[])[q.c??q.correctIndex]||"")}`;else if(q.type==="picture")detail=`Đáp án đúng: ${"ABCD"[q.correctIndex??q.c]}. ${escapeHtml(q.options?.[q.correctIndex??q.c]?.label||"")}`;else if(q.type==="tf")detail=`Đáp án đúng: ${(q.correctIndex??q.c)===0?"Đúng":"Sai"}`;else if(q.type==="match")detail=`Đáp án: ${(q.pairs||[]).map(p=>escapeHtml(p.left+" → "+p.right)).join("; ")}`;else if(q.type==="order")detail=`Thứ tự đúng: ${(q.orderItems||[]).map(escapeHtml).join(" → ")}`;else if(q.type==="fill") {const sets=q.fillAnswers?.length?q.fillAnswers.map(x=>Array.isArray(x)?x:String(x).split("|").filter(Boolean)):[(q.acceptedAnswers||[])];detail=`Đáp án từng chỗ: ${sets.map((a,j)=>`${j+1}. ${escapeHtml((a||[]).join(" / "))}`).join("; ")}`;}else detail=`Đáp án tham khảo: ${escapeHtml((q.acceptedAnswers||[]).join(" / ")||q.expectedAnswer||"Giáo viên sẽ xem câu trả lời")}`;
     const status=g.graded?(g.correct?"Chính xác":"Chưa chính xác"):"Chờ giáo viên chấm";const cls=!g.graded?"":g.correct?"good":"bad";
     resultHtml+=`<div class="listen-result-item feedback ${cls}"><b>Câu ${i+1}: ${status}</b><p>${escapeHtml(q.prompt||listenTypeNames[q.type])}</p><p><b>Câu trả lời:</b> ${escapeHtml(typeof ans==="object"?JSON.stringify(ans):ans??"Chưa trả lời")}</p><p><b>${detail}</b></p><p><b>Lời thoại:</b> ${escapeHtml(q.transcript||q.ttsText||"Chưa cung cấp")}</p><p><b>Pinyin:</b> ${escapeHtml(q.pinyin||"Chưa cung cấp")}</p><p><b>Nghĩa:</b> ${escapeHtml(q.meaning||"Chưa cung cấp")}</p><small><b>Giải thích:</b> ${escapeHtml(q.why||"")}</small></div>`;
   });
@@ -828,9 +828,9 @@ $("addListenQuestion").onclick=async()=>{
   if(type==="picture"){data.options=[0,1,2,3].map(i=>({label:$("picLabel"+i).value.trim(),url:$("picUrl"+i).value.trim()}));data.correctIndex=Number($("picCorrect").value);if(data.options.some(o=>!o.url)){$("listenTeacherMsg").textContent="Cần nhập đủ 4 đường dẫn hình ảnh.";return;}}
   if(type==="tf")data.correctIndex=Number($("listenTFAnswer").value);
   if(type==="fill"){
-    data.fillAnswers=lines("listenAccepted").map(line=>line.split("|").map(x=>x.trim()).filter(Boolean));
-    if(!data.fillAnswers.length||data.fillAnswers.some(a=>!a.length)){$("listenTeacherMsg").textContent="Nhập ít nhất một đáp án cho mỗi chỗ trống, mỗi dòng một chỗ.";return;}
-    data.acceptedAnswers=data.fillAnswers.map(a=>a[0]);
+    data.fillAnswers=lines("listenAccepted").map(line=>line.split("|").map(x=>x.trim()).filter(Boolean).join("|"));
+    if(!data.fillAnswers.length||data.fillAnswers.some(a=>!a)){$("listenTeacherMsg").textContent="Nhập ít nhất một đáp án cho mỗi chỗ trống, mỗi dòng một chỗ.";return;}
+    data.acceptedAnswers=data.fillAnswers.map(a=>a.split("|")[0]);
   }
   if(type==="dictation"){data.acceptedAnswers=lines("listenDictationAnswers");if(!data.acceptedAnswers.length){$("listenTeacherMsg").textContent="Nhập ít nhất một đáp án được chấp nhận.";return;}}
   if(type==="match"){data.pairs=lines("listenPairs").map(line=>{const parts=line.split("|");return {left:(parts[0]||"").trim(),right:(parts[1]||"").trim()};}).filter(p=>p.left&&p.right);if(data.pairs.length<2){$("listenTeacherMsg").textContent="Nhập ít nhất 2 cặp theo mẫu: bên trái | bên phải.";return;}}
