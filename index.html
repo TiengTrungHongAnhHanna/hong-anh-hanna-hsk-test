@@ -366,6 +366,13 @@ footer a{color:#f2d18b}
     <p id="listenTeacherMsg" class="muted" role="status"></p>
   </div>
   <div class="panel">
+    <div class="row" style="align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <div><h2>Quản lý bài nghe đã tạo</h2><p class="muted">Danh sách này chỉ giáo viên nhìn thấy. Chị có thể xóa từng bài nghe tại đây; kết quả làm bài cũ của học viên vẫn được giữ nguyên.</p></div>
+      <button class="secondary" id="refreshTeacherListen">Làm mới danh sách</button>
+    </div>
+    <div id="teacherListenManager" class="muted" style="margin-top:12px">Đang tải danh sách bài nghe...</div>
+  </div>
+  <div class="panel">
     <h2>Bài nghe chờ chấm</h2><p class="muted">Các bài chép chính tả và trả lời tự do được lưu để giáo viên xem và chấm tại đây.</p>
     <button class="secondary" id="refreshListenReviews">Làm mới bài chờ chấm</button><div id="listenReviewList" class="muted" style="margin-top:12px">Đang tải...</div>
   </div>
@@ -541,6 +548,7 @@ onAuthStateChanged(auth, async user => {
     try {
       await loadCloudQuestions();
       await loadListeningQuestions();
+      renderTeacherListeningManager();
       await loadListenReviews();
       await loadStudents();
     } catch (e) {
@@ -585,6 +593,7 @@ async function loadListeningQuestions() {
   const snap = await getDocs(collection(db, "listeningQuestions"));
   listeningQuestions = snap.docs.map(d => { const data=d.data(); return {id:d.id,type:data.type||"mcq",correctIndex:data.correctIndex??data.c,...data}; });
   renderListenLevels();
+  if (isTeacher(currentUser)) renderTeacherListeningManager();
 }
 
 async function loadStudents() {
@@ -722,6 +731,44 @@ async function finish() {
 
 // ===== MODULE LUYỆN NGHE HSK: 8 DẠNG BÀI =====
 const listenTypeNames = {mcq:"Nghe chọn đáp án",picture:"Nghe chọn hình ảnh",tf:"Nghe đúng/sai",fill:"Nghe điền từ",match:"Nghe nối thông tin",order:"Nghe sắp xếp thứ tự",dictation:"Nghe chép chính tả",short:"Nghe trả lời câu hỏi"};
+function renderTeacherListeningManager() {
+  const area = $("teacherListenManager");
+  if (!area || !isTeacher(currentUser)) return;
+  if (!listeningQuestions.length) {
+    area.textContent = "Chưa có bài nghe nào được tạo.";
+    return;
+  }
+  const sorted = [...listeningQuestions].sort((a,b) => {
+    const ai = levels.indexOf(a.level), bi = levels.indexOf(b.level);
+    return ai - bi;
+  });
+  area.innerHTML = sorted.map((q) => `
+    <div class="listen-result-item" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+      <div style="flex:1;min-width:220px">
+        <strong>${escapeHtml(q.level || "Chưa phân cấp")} · ${escapeHtml(listenTypeNames[q.type] || "Bài nghe")}</strong>
+        <p style="margin:5px 0">${escapeHtml(q.prompt || "Chưa có nội dung câu hỏi")}</p>
+      </div>
+      <button type="button" class="danger" data-teacher-listen-delete="${q.id}">Xóa bài này</button>
+    </div>`).join("");
+  area.querySelectorAll("[data-teacher-listen-delete]").forEach(b => {
+    b.onclick = () => deleteTeacherManagedListeningQuestion(b.dataset.teacherListenDelete);
+  });
+}
+async function deleteTeacherManagedListeningQuestion(id) {
+  const q = listeningQuestions.find(x => x.id === id);
+  if (!q) return;
+  if (!isTeacher(currentUser)) { alert("Chỉ giáo viên mới được xóa bài nghe."); return; }
+  if (!confirm(`Chị có chắc muốn xóa bài nghe này?\n\n${q.level || ""} · ${q.prompt || "Bài nghe"}\n\nKết quả làm bài cũ của học viên sẽ được giữ nguyên.`)) return;
+  try {
+    await deleteDoc(doc(db, "listeningQuestions", id));
+    await loadListeningQuestions();
+    renderTeacherListeningManager();
+    alert("Đã xóa bài nghe.");
+  } catch (e) {
+    alert("Không xóa được bài nghe: " + friendlyError(e));
+  }
+}
+
 function renderListenLevels() {
   const area = $("listenLevels"); if (!area) return;
   const list = $("listenQuestionList"); if(list) list.classList.add("hidden");
@@ -890,3 +937,6 @@ renderListenLevels();
 </script>
 </body>
 </html>
+// Refresh teacher listening-question manager
+const refreshTeacherListenButton = $("refreshTeacherListen");
+if (refreshTeacherListenButton) refreshTeacherListenButton.onclick = async () => { await loadListeningQuestions(); renderTeacherListeningManager(); };
