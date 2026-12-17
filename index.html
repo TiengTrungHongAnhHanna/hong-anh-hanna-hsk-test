@@ -341,8 +341,15 @@ footer a{color:#f2d18b}
       <label>Hình đúng</label><select id="picCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
     </div>
     <div id="listenTfFields" class="hidden"><label>Đáp án</label><select id="listenTFAnswer"><option value="0">Đúng</option><option value="1">Sai</option></select></div>
-    <div id="listenFillFields" class="hidden"><label>Các đáp án được chấp nhận (mỗi đáp án một dòng)</label><textarea id="listenAccepted" rows="3" placeholder="苹果
-蘋果"></textarea></div>
+    <div id="listenFillFields" class="hidden">
+      <label>Đáp án cho từng chỗ trống (mỗi dòng là một chỗ trống)</label>
+      <textarea id="listenAccepted" rows="5" placeholder="李明
+中国
+二十"></textarea>
+      <small>Nhập một đáp án cho mỗi dòng. Nếu có nhiều cách viết đúng, ngăn cách bằng dấu |. Ví dụ: 李明 | 李明
+中国
+二十. Học viên sẽ có một ô trả lời riêng cho từng dòng.</small>
+    </div>
     <div id="listenMatchFields" class="hidden"><label>Các cặp đúng (mỗi dòng: thông tin bên trái | đáp án ghép)</label><textarea id="listenPairs" rows="4" placeholder="小明 | 医生
 小红 | 老师
 星期一 | 开会"></textarea></div>
@@ -743,7 +750,9 @@ function renderListeningQuestion(){
   } else if(q.type==="tf"){
     body=["Đúng","Sai"].map((v,i)=>`<label class="listen-option"><input type="radio" name="listenAnswer" value="${i}" ${listenAnswers[listenIndex]===i?"checked":""}>${v}</label>`).join("");
   } else if(q.type==="fill"){
-    body=`<label>Nhập từ / nội dung còn thiếu</label><input id="listenTextAnswer" value="${escapeHtml(listenAnswers[listenIndex]||"")}" placeholder="Nhập câu trả lời">`;
+    const fillSets=q.fillAnswers?.length?q.fillAnswers:[(q.acceptedAnswers||[])];
+    const current=Array.isArray(listenAnswers[listenIndex])?listenAnswers[listenIndex]:[];
+    body=fillSets.map((accepted,i)=>`<div class="listen-field"><label>Chỗ trống ${i+1}</label><input class="listen-fill-answer" data-fill-index="${i}" value="${escapeHtml(current[i]||"")}" placeholder="Nhập đáp án ${i+1}"></div>`).join("");
   } else if(q.type==="match"){
     const pairs=q.pairs||[]; const right=shuffleArray(pairs.map(p=>p.right)); const current=listenAnswers[listenIndex]?.matches||{};
     body=pairs.map((p,i)=>`<div class="listen-pair"><strong>${escapeHtml(p.left)}</strong><select data-match-index="${i}"><option value="">-- Chọn nội dung ghép --</option>${right.map(r=>`<option value="${escapeHtml(r)}" ${current[i]===r?"selected":""}>${escapeHtml(r)}</option>`).join("")}</select></div>`).join("");
@@ -759,6 +768,7 @@ function renderListeningQuestion(){
   $("listenQuizArea").innerHTML=`<div class="listen-audio"><div class="listen-meta"><span id="listenPlayCount">Đã nghe: ${plays}/2 lần</span><span>Không hiển thị lời thoại trước khi nộp bài</span></div><button class="primary" id="playListenAudio" ${plays>=2?"disabled":""}>▶ Nghe câu hỏi</button><p class="muted" id="listenAudioStatus" role="status"></p></div><div class="question">${escapeHtml(q.prompt||"Hãy nghe và hoàn thành yêu cầu.")}</div>${body}`;
   const radio=document.querySelectorAll('input[name="listenAnswer"]'); radio.forEach(r=>r.onchange=()=>{listenAnswers[listenIndex]=Number(r.value);});
   const textInput=$("listenTextAnswer"); if(textInput) textInput.oninput=()=>{listenAnswers[listenIndex]=textInput.value;};
+  document.querySelectorAll("[data-fill-index]").forEach(el=>el.oninput=()=>{const a=Array.isArray(listenAnswers[listenIndex])?[...listenAnswers[listenIndex]]:[];a[Number(el.dataset.fillIndex)]=el.value;listenAnswers[listenIndex]=a;});
   document.querySelectorAll("[data-match-index]").forEach(el=>el.onchange=()=>{const a=listenAnswers[listenIndex]||{matches:{}};a.matches=a.matches||{};a.matches[el.dataset.matchIndex]=el.value;listenAnswers[listenIndex]=a;});
   document.querySelectorAll("[data-order-index]").forEach(el=>el.onchange=()=>{const a=listenAnswers[listenIndex]||{order:[]};a.order=a.order||[];a.order[Number(el.dataset.orderIndex)]=el.value;listenAnswers[listenIndex]=a;});
   $("playListenAudio").onclick=()=>playListeningQuestion(q);
@@ -780,7 +790,13 @@ $("listenPrev").onclick=()=>{if(listenIndex>0){listenIndex--;renderListeningQues
 $("listenNext").onclick=()=>{if(listenIndex<listenQuestions.length-1){listenIndex++;renderListeningQuestion();}else finishListening();};
 function gradeListening(q,answer){
   if(q.type==="mcq"||q.type==="picture"||q.type==="tf")return {graded:true,correct:Number(answer)===Number(q.correctIndex??q.c)};
-  if(q.type==="fill"||q.type==="dictation") {const accepted=q.acceptedAnswers||[];return {graded:true,correct:accepted.some(x=>normalizeAnswer(x)===normalizeAnswer(answer))};}
+  if(q.type==="fill") {
+    const sets=q.fillAnswers?.length?q.fillAnswers:[(q.acceptedAnswers||[])];
+    const answers=Array.isArray(answer)?answer:[answer??""];
+    const checks=sets.map((accepted,i)=>(accepted||[]).some(x=>normalizeAnswer(x)===normalizeAnswer(answers[i]||"")));
+    return {graded:true,correct:checks.length>0&&checks.every(Boolean),correctParts:checks.filter(Boolean).length,totalParts:checks.length,partChecks:checks};
+  }
+  if(q.type==="dictation") {const accepted=q.acceptedAnswers||[];return {graded:true,correct:accepted.some(x=>normalizeAnswer(x)===normalizeAnswer(answer))};}
   if(q.type==="match") {const pairs=q.pairs||[];const m=answer?.matches||{};return {graded:true,correct:pairs.length>0&&pairs.every((p,i)=>m[i]===p.right)};}
   if(q.type==="order") {const expected=q.orderItems||[],actual=answer?.order||[];return {graded:true,correct:expected.length===actual.length&&expected.every((v,i)=>v===actual[i])};}
   return {graded:false,correct:null};
@@ -788,11 +804,11 @@ function gradeListening(q,answer){
 async function finishListening(){
   if(!currentUser||(!isTeacher(currentUser)&&!isApproved)){alert("Tài khoản chưa được duyệt nên không thể nộp bài nghe.");show("account");return;}
   stopListeningAudio();let autoCorrect=0,autoCount=0,manualCount=0;
-  const grading=listenQuestions.map((q,i)=>{const g=gradeListening(q,listenAnswers[i]);if(g.graded){autoCount++;if(g.correct)autoCorrect++;}else manualCount++;return g;});
+  const grading=listenQuestions.map((q,i)=>{const g=gradeListening(q,listenAnswers[i]);if(g.graded){const parts=g.totalParts||1;autoCount+=parts;autoCorrect+=(g.correctParts??(g.correct?1:0));}else manualCount++;return g;});
   const score=autoCount?Number((autoCorrect/autoCount*10).toFixed(1)):null;
   $("listenQuizArea").classList.add("hidden");$("listenPrev").classList.add("hidden");$("listenNext").classList.add("hidden");$("listenResult").classList.remove("hidden");
   let resultHtml=`<h2>Đã hoàn thành bài nghe</h2><p>Số câu tự động chấm đúng: ${autoCorrect}/${autoCount}. ${manualCount?`Còn ${manualCount} câu chờ giáo viên chấm.`:""}</p><p>${score===null?"Điểm đang chờ giáo viên chấm.":`Điểm phần tự động: ${score}/10.`}</p><p class="muted" id="listenSaveStatus">Đang lưu kết quả...</p>`;
-  listenQuestions.forEach((q,i)=>{const g=grading[i],ans=listenAnswers[i];let detail="";if(q.type==="mcq")detail=`Đáp án: ${"ABCD"[q.c??q.correctIndex]}. ${escapeHtml((q.a||[])[q.c??q.correctIndex]||"")}`;else if(q.type==="picture")detail=`Đáp án đúng: ${"ABCD"[q.correctIndex??q.c]}. ${escapeHtml(q.options?.[q.correctIndex??q.c]?.label||"")}`;else if(q.type==="tf")detail=`Đáp án đúng: ${(q.correctIndex??q.c)===0?"Đúng":"Sai"}`;else if(q.type==="match")detail=`Đáp án: ${(q.pairs||[]).map(p=>escapeHtml(p.left+" → "+p.right)).join("; ")}`;else if(q.type==="order")detail=`Thứ tự đúng: ${(q.orderItems||[]).map(escapeHtml).join(" → ")}`;else detail=`Đáp án tham khảo: ${escapeHtml((q.acceptedAnswers||[]).join(" / ")||q.expectedAnswer||"Giáo viên sẽ xem câu trả lời")}`;
+  listenQuestions.forEach((q,i)=>{const g=grading[i],ans=listenAnswers[i];let detail="";if(q.type==="mcq")detail=`Đáp án: ${"ABCD"[q.c??q.correctIndex]}. ${escapeHtml((q.a||[])[q.c??q.correctIndex]||"")}`;else if(q.type==="picture")detail=`Đáp án đúng: ${"ABCD"[q.correctIndex??q.c]}. ${escapeHtml(q.options?.[q.correctIndex??q.c]?.label||"")}`;else if(q.type==="tf")detail=`Đáp án đúng: ${(q.correctIndex??q.c)===0?"Đúng":"Sai"}`;else if(q.type==="match")detail=`Đáp án: ${(q.pairs||[]).map(p=>escapeHtml(p.left+" → "+p.right)).join("; ")}`;else if(q.type==="order")detail=`Thứ tự đúng: ${(q.orderItems||[]).map(escapeHtml).join(" → ")}`;else if(q.type==="fill") {const sets=q.fillAnswers?.length?q.fillAnswers:[(q.acceptedAnswers||[])];detail=`Đáp án từng chỗ: ${sets.map((a,j)=>`${j+1}. ${escapeHtml((a||[]).join(" / "))}`).join("; ")}`;}else detail=`Đáp án tham khảo: ${escapeHtml((q.acceptedAnswers||[]).join(" / ")||q.expectedAnswer||"Giáo viên sẽ xem câu trả lời")}`;
     const status=g.graded?(g.correct?"Chính xác":"Chưa chính xác"):"Chờ giáo viên chấm";const cls=!g.graded?"":g.correct?"good":"bad";
     resultHtml+=`<div class="listen-result-item feedback ${cls}"><b>Câu ${i+1}: ${status}</b><p>${escapeHtml(q.prompt||listenTypeNames[q.type])}</p><p><b>Câu trả lời:</b> ${escapeHtml(typeof ans==="object"?JSON.stringify(ans):ans??"Chưa trả lời")}</p><p><b>${detail}</b></p><p><b>Lời thoại:</b> ${escapeHtml(q.transcript||q.ttsText||"Chưa cung cấp")}</p><p><b>Pinyin:</b> ${escapeHtml(q.pinyin||"Chưa cung cấp")}</p><p><b>Nghĩa:</b> ${escapeHtml(q.meaning||"Chưa cung cấp")}</p><small><b>Giải thích:</b> ${escapeHtml(q.why||"")}</small></div>`;
   });
@@ -811,7 +827,12 @@ $("addListenQuestion").onclick=async()=>{
   if(type==="mcq"){data.a=["listenA","listenB","listenC","listenD"].map(id=>$(id).value.trim());data.c=Number($("listenCorrect").value);data.correctIndex=data.c;if(data.a.some(x=>!x)){$("listenTeacherMsg").textContent="Nhập đủ 4 phương án.";return;}}
   if(type==="picture"){data.options=[0,1,2,3].map(i=>({label:$("picLabel"+i).value.trim(),url:$("picUrl"+i).value.trim()}));data.correctIndex=Number($("picCorrect").value);if(data.options.some(o=>!o.url)){$("listenTeacherMsg").textContent="Cần nhập đủ 4 đường dẫn hình ảnh.";return;}}
   if(type==="tf")data.correctIndex=Number($("listenTFAnswer").value);
-  if(type==="fill"||type==="dictation"){data.acceptedAnswers=lines(type==="fill"?"listenAccepted":"listenDictationAnswers");if(!data.acceptedAnswers.length){$("listenTeacherMsg").textContent="Nhập ít nhất một đáp án được chấp nhận.";return;}}
+  if(type==="fill"){
+    data.fillAnswers=lines("listenAccepted").map(line=>line.split("|").map(x=>x.trim()).filter(Boolean));
+    if(!data.fillAnswers.length||data.fillAnswers.some(a=>!a.length)){$("listenTeacherMsg").textContent="Nhập ít nhất một đáp án cho mỗi chỗ trống, mỗi dòng một chỗ.";return;}
+    data.acceptedAnswers=data.fillAnswers.map(a=>a[0]);
+  }
+  if(type==="dictation"){data.acceptedAnswers=lines("listenDictationAnswers");if(!data.acceptedAnswers.length){$("listenTeacherMsg").textContent="Nhập ít nhất một đáp án được chấp nhận.";return;}}
   if(type==="match"){data.pairs=lines("listenPairs").map(line=>{const parts=line.split("|");return {left:(parts[0]||"").trim(),right:(parts[1]||"").trim()};}).filter(p=>p.left&&p.right);if(data.pairs.length<2){$("listenTeacherMsg").textContent="Nhập ít nhất 2 cặp theo mẫu: bên trái | bên phải.";return;}}
   if(type==="order"){data.orderItems=lines("listenOrderItems");if(data.orderItems.length<2){$("listenTeacherMsg").textContent="Nhập ít nhất 2 mục theo đúng thứ tự.";return;}}
   if(type==="short"){data.expectedAnswer=$("listenExpected").value.trim();if(!data.expectedAnswer){$("listenTeacherMsg").textContent="Nhập đáp án tham khảo hoặc tiêu chí chấm.";return;}}
