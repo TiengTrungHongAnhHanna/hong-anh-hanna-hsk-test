@@ -273,6 +273,7 @@ footer a{color:#f2d18b}
     <h2>Luyện nghe HSK 3.0</h2>
     <p class="muted">Chọn cấp độ để làm bài nghe. Mỗi câu được phát tối đa 2 lần. Nội dung lời thoại chỉ hiển thị sau khi nộp bài.</p>
     <div class="grid" id="listenLevels"></div>
+    <div id="listenQuestionList" class="hidden" style="margin-top:18px"></div>
   </div>
   <div class="panel hidden" id="listenQuizPanel">
     <div class="row">
@@ -389,7 +390,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   getFirestore, collection, getDocs, addDoc, serverTimestamp,
-  doc, getDoc, setDoc, updateDoc
+  doc, getDoc, setDoc, updateDoc, deleteDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -723,8 +724,31 @@ async function finish() {
 const listenTypeNames = {mcq:"Nghe chọn đáp án",picture:"Nghe chọn hình ảnh",tf:"Nghe đúng/sai",fill:"Nghe điền từ",match:"Nghe nối thông tin",order:"Nghe sắp xếp thứ tự",dictation:"Nghe chép chính tả",short:"Nghe trả lời câu hỏi"};
 function renderListenLevels() {
   const area = $("listenLevels"); if (!area) return;
+  const list = $("listenQuestionList"); if(list) list.classList.add("hidden");
   area.innerHTML = levels.map(l => `<button class="level" data-listen-level="${l}"><strong>${l}</strong><span>${listeningQuestions.filter(q=>q.level===l).length} bài nghe · Chọn để luyện tập</span></button>`).join("");
-  area.querySelectorAll("[data-listen-level]").forEach(b => b.onclick = () => startListening(b.dataset.listenLevel));
+  area.querySelectorAll("[data-listen-level]").forEach(b => b.onclick = () => renderListenQuestionList(b.dataset.listenLevel));
+}
+function renderListenQuestionList(level) {
+  const list=$("listenQuestionList"), area=$("listenLevels"); if(!list)return;
+  const items=listeningQuestions.filter(q=>q.level===level);
+  list.classList.remove("hidden");
+  if(!items.length){list.innerHTML=`<p>Chưa có bài nghe ở ${escapeHtml(level)}.</p>`;return;}
+  list.innerHTML=`<div class="row" style="align-items:center"><h3>${escapeHtml(level)} · ${items.length} bài nghe</h3><button type="button" class="secondary" id="listenBackLevels">Quay lại cấp độ</button></div>`+
+    items.map((q,i)=>`<div class="listen-result-item" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="flex:1;min-width:220px"><strong>Bài ${i+1} · ${escapeHtml(listenTypeNames[q.type]||"Bài nghe")}</strong><p style="margin:5px 0">${escapeHtml(q.prompt||"Chưa có câu hỏi")}</p></div><div class="row" style="flex:0 0 auto"><button type="button" class="primary" data-listen-start="${q.id}">Làm bài</button>${isTeacher(currentUser)?`<button type="button" class="danger" data-listen-delete="${q.id}">Xóa</button>`:""}</div></div>`).join("");
+  $("listenBackLevels").onclick=()=>{list.classList.add("hidden");};
+  list.querySelectorAll("[data-listen-start]").forEach(b=>b.onclick=()=>startListeningQuestion(level,b.dataset.listenStart));
+  list.querySelectorAll("[data-listen-delete]").forEach(b=>b.onclick=()=>deleteListeningQuestion(b.dataset.listenDelete,level));
+}
+function startListeningQuestion(level,id){
+  const chosen=listeningQuestions.find(q=>q.id===id&&q.level===level); if(!chosen)return;
+  startListening(level,[chosen]);
+}
+async function deleteListeningQuestion(id,level){
+  if(!isTeacher(currentUser)){alert("Chỉ giáo viên mới được xóa bài nghe.");return;}
+  const q=listeningQuestions.find(x=>x.id===id); if(!q)return;
+  if(!confirm(`Chị có chắc muốn xóa bài nghe này?\n\n${q.prompt||"Bài nghe"}\n\nKết quả làm bài cũ của học viên sẽ được giữ nguyên.`))return;
+  try{await deleteDoc(doc(db,"listeningQuestions",id));await loadListeningQuestions();renderListenQuestionList(level);alert("Đã xóa bài nghe.");}
+  catch(e){alert("Không xóa được bài nghe: "+friendlyError(e));}
 }
 function stopListeningAudio() {
   if (activeListenAudio) { activeListenAudio.pause(); activeListenAudio.currentTime=0; activeListenAudio=null; }
@@ -732,9 +756,9 @@ function stopListeningAudio() {
 }
 function shuffleArray(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function normalizeAnswer(v){return String(v??"").trim().toLowerCase().replace(/[，。！？、,.!?;；:：\s]/g,"");}
-function startListening(level) {
+function startListening(level, selectedQuestions=null) {
   if (!currentUser || (!isTeacher(currentUser)&&!isApproved)) { show("account"); $("authMsg").textContent=currentUser?"Tài khoản chưa được duyệt nên chưa thể làm bài nghe.":"Vui lòng đăng nhập và chờ giáo viên duyệt trước khi làm bài nghe."; return; }
-  listenQuestions=listeningQuestions.filter(q=>q.level===level);
+  listenQuestions=selectedQuestions||listeningQuestions.filter(q=>q.level===level);
   if(!listenQuestions.length){alert("Cấp độ này chưa có bài nghe.");return;}
   currentListenLevel=level; listenIndex=0; listenAnswers={}; listenPlays={};
   listenQuestions.forEach((q,i)=>{ if(q.type==="order") listenAnswers[i]={order:shuffleArray(q.orderItems||[])}; if(q.type==="match") listenAnswers[i]={matches:{}}; });
