@@ -56,6 +56,12 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
 .pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:700;background:#fff2cc;color:#805b00}
 .pill.approved{background:#e4f6ed;color:#116342}
 .pill.blocked{background:#fde9e7;color:#963a2d}
+.listen-option{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0;cursor:pointer}
+.listen-option input{width:auto;margin:0}.listen-option img{width:110px;height:78px;object-fit:cover;border-radius:8px}
+.listen-audio{padding:14px;background:#f3f7fb;border-radius:12px;margin:12px 0}.listen-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:10px}
+.listen-field{margin:12px 0}.listen-field label{display:block}.listen-result-item{padding:14px;border:1px solid var(--line);border-radius:12px;margin:12px 0}.listen-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:8px 0}
+.listen-pair select,.listen-order-select{margin:0}.listen-image-option{display:flex;flex-direction:column;align-items:flex-start}.listen-image-option img{max-width:100%;height:130px;object-fit:contain}
+@media(max-width:600px){.listen-pair{grid-template-columns:1fr}}
 @media(max-width:600px){.panel{padding:16px}.row{gap:6px}.question{font-size:20px}.student-row{align-items:flex-start;flex-direction:column}}
 
 .hero .brand{font-weight:800;letter-spacing:2.2px;color:#f7dfad}
@@ -89,6 +95,11 @@ nav button:hover{background:#ffffff30}
 .resource-item strong{display:block;color:var(--navy);margin-bottom:5px}
 .gold-line{height:3px;width:70px;background:var(--gold);border-radius:4px;margin:12px 0}
 .notice-gold{background:#fbf6ea;border-left:4px solid var(--gold);padding:13px 15px;border-radius:8px;color:#66502a}
+.listen-audio{background:#f4f7fb;border:1px solid var(--line);padding:15px;border-radius:12px;margin:14px 0}
+.listen-option{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0;cursor:pointer}
+.listen-option input{width:auto;margin-right:9px}
+.listen-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:14px}
+.play-count{font-weight:700;color:var(--navy)}
 footer{border-top:1px solid var(--line);background:#102f55;color:#eaf0f6}
 footer a{color:#f2d18b}
 @media(max-width:760px){.hero-home{grid-template-columns:1fr}.hero-image{min-height:0;max-height:330px}.hero-copy{padding:22px}.profile-layout{grid-template-columns:1fr}.profile-photo{max-width:260px}.wrap{padding:0 12px}}
@@ -106,6 +117,7 @@ footer a{color:#f2d18b}
   <nav>
     <button class="active" data-view="home">Trang chủ</button>
     <button data-view="exam">Luyện thi HSK 3.0</button>
+     <button data-view="listen">Luyện nghe HSK</button>
     <button data-view="business">Tiếng Trung doanh nghiệp</button>
     <button data-view="trade">Thương mại – Thu mua – XNK</button>
     <button data-view="library">Thư viện tài liệu</button>
@@ -255,6 +267,27 @@ footer a{color:#f2d18b}
   </div>
 </section>
 
+<section id="listen" class="view hidden">
+  <div class="panel">
+    <div class="eyebrow">HSK 3.0 · Kỹ năng nghe</div>
+    <h2>Luyện nghe HSK 3.0</h2>
+    <p class="muted">Chọn cấp độ để làm bài nghe. Mỗi câu được phát tối đa 2 lần. Nội dung lời thoại chỉ hiển thị sau khi nộp bài.</p>
+    <div class="grid" id="listenLevels"></div>
+  </div>
+  <div class="panel hidden" id="listenQuizPanel">
+    <div class="row">
+      <div><h2 id="listenTitle">Bài nghe HSK</h2><small id="listenProgress">Câu 1</small></div>
+      <div style="text-align:right"><strong id="listenScoreLive">0/0</strong></div>
+    </div>
+    <div id="listenQuizArea"></div>
+    <div class="row">
+      <button class="secondary" id="listenPrev">Câu trước</button>
+      <button class="primary" id="listenNext">Câu tiếp theo</button>
+    </div>
+    <div id="listenResult" class="hidden"></div>
+  </div>
+</section>
+
 <section id="teacher" class="view hidden">
   <div class="panel">
     <h2>Khu vực giáo viên</h2>
@@ -273,6 +306,60 @@ footer a{color:#f2d18b}
     <select id="correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
     <button class="primary" id="addQuestion">Lưu câu hỏi lên hệ thống</button>
     <p id="teacherMsg" class="muted" role="status"></p>
+  </div>
+
+  <div class="panel">
+    <h2>Tạo bài tập nghe HSK 3.0</h2>
+    <p class="muted">Giáo viên có thể tạo 8 dạng bài nghe. Mỗi câu chọn MP3 hoặc TTS. Các dạng có đáp án khách quan được chấm tự động; câu trả lời tự do sẽ chuyển sang chờ giáo viên chấm.</p>
+    <label>Cấp độ</label>
+    <select id="listenNewLevel"><option>HSK 1</option><option>HSK 2</option><option>HSK 3</option><option>HSK 4</option><option>HSK 5</option><option>HSK 6</option><option>HSK 7–9</option></select>
+    <label>Dạng bài</label>
+    <select id="listenType">
+      <option value="mcq">1. Nghe và chọn A/B/C/D</option><option value="picture">2. Nghe và chọn hình ảnh</option>
+      <option value="tf">3. Nghe và chọn đúng/sai</option><option value="fill">4. Nghe và điền từ</option>
+      <option value="match">5. Nghe và nối thông tin</option><option value="order">6. Nghe và sắp xếp thứ tự</option>
+      <option value="dictation">7. Nghe và chép chính tả</option><option value="short">8. Nghe và trả lời câu hỏi</option>
+    </select>
+    <label>Nguồn âm thanh</label>
+    <select id="listenAudioMode"><option value="mp3">MP3 – dán đường dẫn tệp đã tải lên GitHub</option><option value="tts">TTS – trình duyệt đọc tiếng Trung</option></select>
+    <div id="listenMp3Fields"><label>Đường dẫn MP3</label><input id="listenAudioUrl" type="url" placeholder="https://.../audio.mp3"></div>
+    <div id="listenTtsFields" class="hidden"><label>Nội dung tiếng Trung để TTS đọc</label><textarea id="listenTtsText" rows="3" placeholder="例如：你好，请问你叫什么名字？"></textarea><small>Giọng và lựa chọn giọng nữ phụ thuộc giọng tiếng Trung được cài trên thiết bị.</small></div>
+    <label>Lời thoại tiếng Trung (hiện sau khi nộp bài)</label><textarea id="listenTranscript" rows="2" placeholder="Nhập lời thoại nếu dùng MP3"></textarea>
+    <label>Pinyin</label><input id="listenPinyin" placeholder="Nǐ hǎo...">
+    <label>Nghĩa tiếng Việt</label><textarea id="listenMeaning" rows="2"></textarea>
+    <label>Câu hỏi / yêu cầu học viên</label><input id="listenPrompt" placeholder="例如：他们在做什么？">
+    <div id="listenMcqFields">
+      <label>Phương án A</label><input id="listenA"><label>Phương án B</label><input id="listenB"><label>Phương án C</label><input id="listenC"><label>Phương án D</label><input id="listenD">
+      <label>Đáp án đúng</label><select id="listenCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+    </div>
+    <div id="listenPictureFields" class="hidden">
+      <p class="muted">Nhập URL ảnh cho từng phương án (có thể dùng ảnh đã tải lên GitHub).</p>
+      <label>Phương án A – mô tả</label><input id="picLabel0"><label>URL hình A</label><input id="picUrl0" type="url">
+      <label>Phương án B – mô tả</label><input id="picLabel1"><label>URL hình B</label><input id="picUrl1" type="url">
+      <label>Phương án C – mô tả</label><input id="picLabel2"><label>URL hình C</label><input id="picUrl2" type="url">
+      <label>Phương án D – mô tả</label><input id="picLabel3"><label>URL hình D</label><input id="picUrl3" type="url">
+      <label>Hình đúng</label><select id="picCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
+    </div>
+    <div id="listenTfFields" class="hidden"><label>Đáp án</label><select id="listenTFAnswer"><option value="0">Đúng</option><option value="1">Sai</option></select></div>
+    <div id="listenFillFields" class="hidden"><label>Các đáp án được chấp nhận (mỗi đáp án một dòng)</label><textarea id="listenAccepted" rows="3" placeholder="苹果
+蘋果"></textarea></div>
+    <div id="listenMatchFields" class="hidden"><label>Các cặp đúng (mỗi dòng: thông tin bên trái | đáp án ghép)</label><textarea id="listenPairs" rows="4" placeholder="小明 | 医生
+小红 | 老师
+星期一 | 开会"></textarea></div>
+    <div id="listenOrderFields" class="hidden"><label>Các mục theo thứ tự đúng (mỗi dòng một mục)</label><textarea id="listenOrderItems" rows="4" placeholder="起床
+吃早饭
+去上班
+下班回家"></textarea><small>Hệ thống sẽ xáo trộn các mục cho học viên sắp xếp.</small></div>
+    <div id="listenDictationFields" class="hidden"><label>Nội dung chép chính tả được chấp nhận (mỗi biến thể một dòng)</label><textarea id="listenDictationAnswers" rows="3" placeholder="你好。
+你好"></textarea></div>
+    <div id="listenShortFields" class="hidden"><label>Đáp án tham khảo / tiêu chí chấm</label><textarea id="listenExpected" rows="3" placeholder="Gợi ý đáp án hoặc tiêu chí để giáo viên chấm"></textarea></div>
+    <label>Giải thích / lưu ý</label><textarea id="listenWhy" rows="2"></textarea>
+    <button class="primary" id="addListenQuestion">Lưu bài tập nghe</button>
+    <p id="listenTeacherMsg" class="muted" role="status"></p>
+  </div>
+  <div class="panel">
+    <h2>Bài nghe chờ chấm</h2><p class="muted">Các bài chép chính tả và trả lời tự do được lưu để giáo viên xem và chấm tại đây.</p>
+    <button class="secondary" id="refreshListenReviews">Làm mới bài chờ chấm</button><div id="listenReviewList" class="muted" style="margin-top:12px">Đang tải...</div>
   </div>
 
   <div class="panel">
@@ -321,7 +408,9 @@ const sample = [
 ];
 
 let cloudQuestions = [], questions = [], index = 0, answers = {};
-let currentLevel = "", currentUser = null, currentProfile = null, isApproved = false;
+let listeningQuestions = [], listenQuestions = [], listenIndex = 0, listenAnswers = {}, listenPlays = {};
+let currentLevel = "", currentListenLevel = "", currentUser = null, currentProfile = null, isApproved = false;
+let activeListenAudio = null;
 const $ = id => document.getElementById(id);
 const isTeacher = user => !!user && user.uid === TEACHER_UID;
 
@@ -335,7 +424,12 @@ document.querySelectorAll("nav button[data-view]").forEach(b => {
   b.onclick = () => {
     const view = b.dataset.view;
     if (view === "teacher" && !isTeacher(currentUser)) { show("account"); return; }
-    if (view === "exam" && !isTeacher(currentUser) && !isApproved) {
+     if (view === "listen" && !isTeacher(currentUser) && !isApproved) {
+       show("account");
+       $("authMsg").textContent = currentUser ? "Tài khoản chưa được giáo viên duyệt. Bạn chưa thể làm bài nghe." : "Vui lòng đăng nhập và chờ giáo viên duyệt trước khi làm bài nghe.";
+       return;
+     }
+     if (view === "exam" && !isTeacher(currentUser) && !isApproved) {
       show("account");
       $("authMsg").textContent = currentUser ? "Tài khoản của bạn chưa được giáo viên duyệt. Vui lòng chờ thông báo." : "Vui lòng đăng nhập. Tài khoản mới cần được giáo viên duyệt trước khi làm bài.";
       return;
@@ -438,6 +532,8 @@ onAuthStateChanged(auth, async user => {
     $("accountStatus").textContent = `Đã đăng nhập: ${user.email} · Giáo viên`;
     try {
       await loadCloudQuestions();
+      await loadListeningQuestions();
+      await loadListenReviews();
       await loadStudents();
     } catch (e) {
       console.error(e);
@@ -452,6 +548,7 @@ onAuthStateChanged(auth, async user => {
         $("approvalNotice").textContent = "Tài khoản đã được giáo viên duyệt. Bạn có thể làm bài kiểm tra.";
         $("approvalNotice").classList.remove("hidden");
         await loadCloudQuestions();
+        await loadListeningQuestions();
       } else {
         const message = currentProfile.status === "blocked"
           ? "Tài khoản hiện đã bị khóa quyền làm bài. Vui lòng liên hệ giáo viên."
@@ -459,6 +556,7 @@ onAuthStateChanged(auth, async user => {
         $("approvalNotice").textContent = message;
         $("approvalNotice").classList.remove("hidden");
         cloudQuestions = [];
+        listeningQuestions = [];
       }
     } catch (e) {
       console.error(e);
@@ -473,6 +571,12 @@ async function loadCloudQuestions() {
   const snap = await getDocs(collection(db, "questions"));
   cloudQuestions = snap.docs.map(d => ({id:d.id,...d.data()}));
   renderLevels();
+}
+
+async function loadListeningQuestions() {
+  const snap = await getDocs(collection(db, "listeningQuestions"));
+  listeningQuestions = snap.docs.map(d => { const data=d.data(); return {id:d.id,type:data.type||"mcq",correctIndex:data.correctIndex??data.c,...data}; });
+  renderListenLevels();
 }
 
 async function loadStudents() {
@@ -608,6 +712,116 @@ async function finish() {
   }
 }
 
+// ===== MODULE LUYỆN NGHE HSK: 8 DẠNG BÀI =====
+const listenTypeNames = {mcq:"Nghe chọn đáp án",picture:"Nghe chọn hình ảnh",tf:"Nghe đúng/sai",fill:"Nghe điền từ",match:"Nghe nối thông tin",order:"Nghe sắp xếp thứ tự",dictation:"Nghe chép chính tả",short:"Nghe trả lời câu hỏi"};
+function renderListenLevels() {
+  const area = $("listenLevels"); if (!area) return;
+  area.innerHTML = levels.map(l => `<button class="level" data-listen-level="${l}"><strong>${l}</strong><span>${listeningQuestions.filter(q=>q.level===l).length} bài nghe · Chọn để luyện tập</span></button>`).join("");
+  area.querySelectorAll("[data-listen-level]").forEach(b => b.onclick = () => startListening(b.dataset.listenLevel));
+}
+function stopListeningAudio() {
+  if (activeListenAudio) { activeListenAudio.pause(); activeListenAudio.currentTime=0; activeListenAudio=null; }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+}
+function shuffleArray(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function normalizeAnswer(v){return String(v??"").trim().toLowerCase().replace(/[，。！？、,.!?;；:：\s]/g,"");}
+function startListening(level) {
+  if (!currentUser || (!isTeacher(currentUser)&&!isApproved)) { show("account"); $("authMsg").textContent=currentUser?"Tài khoản chưa được duyệt nên chưa thể làm bài nghe.":"Vui lòng đăng nhập và chờ giáo viên duyệt trước khi làm bài nghe."; return; }
+  listenQuestions=listeningQuestions.filter(q=>q.level===level);
+  if(!listenQuestions.length){alert("Cấp độ này chưa có bài nghe.");return;}
+  currentListenLevel=level; listenIndex=0; listenAnswers={}; listenPlays={};
+  listenQuestions.forEach((q,i)=>{ if(q.type==="order") listenAnswers[i]={order:shuffleArray(q.orderItems||[])}; if(q.type==="match") listenAnswers[i]={matches:{}}; });
+  $("listenTitle").textContent="Luyện nghe "+level; $("listenResult").classList.add("hidden"); $("listenQuizArea").classList.remove("hidden"); $("listenPrev").classList.remove("hidden"); $("listenNext").classList.remove("hidden"); $("listenQuizPanel").classList.remove("hidden"); show("listen"); renderListeningQuestion();
+}
+function renderListeningQuestion(){
+  stopListeningAudio(); const q=listenQuestions[listenIndex];
+  $("listenProgress").textContent=`Câu ${listenIndex+1}/${listenQuestions.length} · ${listenTypeNames[q.type]||"Bài nghe"}`;
+  $("listenScoreLive").textContent=Object.keys(listenAnswers).filter(k=>listenAnswers[k]!==undefined).length+"/"+listenQuestions.length;
+  let body="";
+  if(q.type==="mcq" || q.type==="picture"){
+    body=(q.type==="picture"?(q.options||[]).map((o,i)=>`<label class="listen-option listen-image-option"><input type="radio" name="listenAnswer" value="${i}" ${listenAnswers[listenIndex]===i?"checked":""}><b>${"ABCD"[i]}. ${escapeHtml(o.label||"")}</b>${o.url?`<img src="${escapeHtml(o.url)}" alt="Hình ${"ABCD"[i]}">`:"<span class=\"muted\">Chưa có hình</span>"}</label>`).join("") : (q.a||[]).map((v,i)=>`<label class="listen-option"><input type="radio" name="listenAnswer" value="${i}" ${listenAnswers[listenIndex]===i?"checked":""}>${"ABCD"[i]}. ${escapeHtml(v)}</label>`).join(""));
+  } else if(q.type==="tf"){
+    body=["Đúng","Sai"].map((v,i)=>`<label class="listen-option"><input type="radio" name="listenAnswer" value="${i}" ${listenAnswers[listenIndex]===i?"checked":""}>${v}</label>`).join("");
+  } else if(q.type==="fill"){
+    body=`<label>Nhập từ / nội dung còn thiếu</label><input id="listenTextAnswer" value="${escapeHtml(listenAnswers[listenIndex]||"")}" placeholder="Nhập câu trả lời">`;
+  } else if(q.type==="match"){
+    const pairs=q.pairs||[]; const right=shuffleArray(pairs.map(p=>p.right)); const current=listenAnswers[listenIndex]?.matches||{};
+    body=pairs.map((p,i)=>`<div class="listen-pair"><strong>${escapeHtml(p.left)}</strong><select data-match-index="${i}"><option value="">-- Chọn nội dung ghép --</option>${right.map(r=>`<option value="${escapeHtml(r)}" ${current[i]===r?"selected":""}>${escapeHtml(r)}</option>`).join("")}</select></div>`).join("");
+  } else if(q.type==="order"){
+    const items=listenAnswers[listenIndex]?.order||[];
+    body=items.map((v,i)=>`<div class="listen-pair"><strong>Vị trí ${i+1}</strong><select class="listen-order-select" data-order-index="${i}">${items.map(opt=>`<option value="${escapeHtml(opt)}" ${opt===v?"selected":""}>${escapeHtml(opt)}</option>`).join("")}</select></div>`).join("");
+  } else if(q.type==="dictation"){
+    body=`<label>Chép lại nội dung nghe được</label><textarea id="listenTextAnswer" rows="3" placeholder="输入你听到的内容">${escapeHtml(listenAnswers[listenIndex]||"")}</textarea>`;
+  } else if(q.type==="short"){
+    body=`<label>Trả lời bằng tiếng Trung hoặc tiếng Việt theo yêu cầu</label><textarea id="listenTextAnswer" rows="3" placeholder="Nhập câu trả lời của bạn">${escapeHtml(listenAnswers[listenIndex]||"")}</textarea><small>Dạng này sẽ được giáo viên chấm sau khi nộp.</small>`;
+  }
+  const plays=listenPlays[listenIndex]||0;
+  $("listenQuizArea").innerHTML=`<div class="listen-audio"><div class="listen-meta"><span id="listenPlayCount">Đã nghe: ${plays}/2 lần</span><span>Không hiển thị lời thoại trước khi nộp bài</span></div><button class="primary" id="playListenAudio" ${plays>=2?"disabled":""}>▶ Nghe câu hỏi</button><p class="muted" id="listenAudioStatus" role="status"></p></div><div class="question">${escapeHtml(q.prompt||"Hãy nghe và hoàn thành yêu cầu.")}</div>${body}`;
+  const radio=document.querySelectorAll('input[name="listenAnswer"]'); radio.forEach(r=>r.onchange=()=>{listenAnswers[listenIndex]=Number(r.value);});
+  const textInput=$("listenTextAnswer"); if(textInput) textInput.oninput=()=>{listenAnswers[listenIndex]=textInput.value;};
+  document.querySelectorAll("[data-match-index]").forEach(el=>el.onchange=()=>{const a=listenAnswers[listenIndex]||{matches:{}};a.matches=a.matches||{};a.matches[el.dataset.matchIndex]=el.value;listenAnswers[listenIndex]=a;});
+  document.querySelectorAll("[data-order-index]").forEach(el=>el.onchange=()=>{const a=listenAnswers[listenIndex]||{order:[]};a.order=a.order||[];a.order[Number(el.dataset.orderIndex)]=el.value;listenAnswers[listenIndex]=a;});
+  $("playListenAudio").onclick=()=>playListeningQuestion(q);
+  $("listenPrev").disabled=listenIndex===0; $("listenNext").textContent=listenIndex===listenQuestions.length-1?"Nộp bài":"Câu tiếp theo";
+}
+async function playListeningQuestion(q){
+  const played=listenPlays[listenIndex]||0; if(played>=2){$("listenAudioStatus").textContent="Bạn đã sử dụng hết 2 lượt nghe.";return;}
+  listenPlays[listenIndex]=played+1; $("listenPlayCount").textContent=`Đã nghe: ${listenPlays[listenIndex]}/2 lần`; $("playListenAudio").disabled=listenPlays[listenIndex]>=2; $("listenAudioStatus").textContent="Đang phát âm thanh..."; stopListeningAudio();
+  try{
+    if(q.audioMode==="mp3"){
+      if(!q.audioUrl)throw new Error("Chưa có đường dẫn MP3."); activeListenAudio=new Audio(q.audioUrl); activeListenAudio.onended=()=>$("listenAudioStatus").textContent="Đã phát xong."; activeListenAudio.onerror=()=>$("listenAudioStatus").textContent="Không phát được MP3. Hãy kiểm tra đường dẫn."; await activeListenAudio.play();
+    }else{
+      if(!(window.speechSynthesis&&window.SpeechSynthesisUtterance))throw new Error("Trình duyệt không hỗ trợ TTS."); if(!q.ttsText)throw new Error("Chưa có văn bản TTS.");
+      const u=new SpeechSynthesisUtterance(q.ttsText);u.lang="zh-CN";u.rate=.88;const voices=window.speechSynthesis.getVoices();const zh=voices.filter(v=>/^zh(-|_)/i.test(v.lang));const female=zh.find(v=>/xiaoxiao|xiaoyi|huihui|yaoyao|tingting|mei.?jia|lili|female/i.test(v.name));if(female)u.voice=female;else if(zh.length)u.voice=zh[0];u.onend=()=>$("listenAudioStatus").textContent="Đã đọc xong.";u.onerror=()=>$("listenAudioStatus").textContent="Thiết bị không phát được giọng đọc.";window.speechSynthesis.speak(u);
+    }
+  }catch(e){$("listenAudioStatus").textContent=e.message||"Không phát được âm thanh.";}
+}
+$("listenPrev").onclick=()=>{if(listenIndex>0){listenIndex--;renderListeningQuestion();}};
+$("listenNext").onclick=()=>{if(listenIndex<listenQuestions.length-1){listenIndex++;renderListeningQuestion();}else finishListening();};
+function gradeListening(q,answer){
+  if(q.type==="mcq"||q.type==="picture"||q.type==="tf")return {graded:true,correct:Number(answer)===Number(q.correctIndex??q.c)};
+  if(q.type==="fill"||q.type==="dictation") {const accepted=q.acceptedAnswers||[];return {graded:true,correct:accepted.some(x=>normalizeAnswer(x)===normalizeAnswer(answer))};}
+  if(q.type==="match") {const pairs=q.pairs||[];const m=answer?.matches||{};return {graded:true,correct:pairs.length>0&&pairs.every((p,i)=>m[i]===p.right)};}
+  if(q.type==="order") {const expected=q.orderItems||[],actual=answer?.order||[];return {graded:true,correct:expected.length===actual.length&&expected.every((v,i)=>v===actual[i])};}
+  return {graded:false,correct:null};
+}
+async function finishListening(){
+  if(!currentUser||(!isTeacher(currentUser)&&!isApproved)){alert("Tài khoản chưa được duyệt nên không thể nộp bài nghe.");show("account");return;}
+  stopListeningAudio();let autoCorrect=0,autoCount=0,manualCount=0;
+  const grading=listenQuestions.map((q,i)=>{const g=gradeListening(q,listenAnswers[i]);if(g.graded){autoCount++;if(g.correct)autoCorrect++;}else manualCount++;return g;});
+  const score=autoCount?Number((autoCorrect/autoCount*10).toFixed(1)):null;
+  $("listenQuizArea").classList.add("hidden");$("listenPrev").classList.add("hidden");$("listenNext").classList.add("hidden");$("listenResult").classList.remove("hidden");
+  let resultHtml=`<h2>Đã hoàn thành bài nghe</h2><p>Số câu tự động chấm đúng: ${autoCorrect}/${autoCount}. ${manualCount?`Còn ${manualCount} câu chờ giáo viên chấm.`:""}</p><p>${score===null?"Điểm đang chờ giáo viên chấm.":`Điểm phần tự động: ${score}/10.`}</p><p class="muted" id="listenSaveStatus">Đang lưu kết quả...</p>`;
+  listenQuestions.forEach((q,i)=>{const g=grading[i],ans=listenAnswers[i];let detail="";if(q.type==="mcq")detail=`Đáp án: ${"ABCD"[q.c??q.correctIndex]}. ${escapeHtml((q.a||[])[q.c??q.correctIndex]||"")}`;else if(q.type==="picture")detail=`Đáp án đúng: ${"ABCD"[q.correctIndex??q.c]}. ${escapeHtml(q.options?.[q.correctIndex??q.c]?.label||"")}`;else if(q.type==="tf")detail=`Đáp án đúng: ${(q.correctIndex??q.c)===0?"Đúng":"Sai"}`;else if(q.type==="match")detail=`Đáp án: ${(q.pairs||[]).map(p=>escapeHtml(p.left+" → "+p.right)).join("; ")}`;else if(q.type==="order")detail=`Thứ tự đúng: ${(q.orderItems||[]).map(escapeHtml).join(" → ")}`;else detail=`Đáp án tham khảo: ${escapeHtml((q.acceptedAnswers||[]).join(" / ")||q.expectedAnswer||"Giáo viên sẽ xem câu trả lời")}`;
+    const status=g.graded?(g.correct?"Chính xác":"Chưa chính xác"):"Chờ giáo viên chấm";const cls=!g.graded?"":g.correct?"good":"bad";
+    resultHtml+=`<div class="listen-result-item feedback ${cls}"><b>Câu ${i+1}: ${status}</b><p>${escapeHtml(q.prompt||listenTypeNames[q.type])}</p><p><b>Câu trả lời:</b> ${escapeHtml(typeof ans==="object"?JSON.stringify(ans):ans??"Chưa trả lời")}</p><p><b>${detail}</b></p><p><b>Lời thoại:</b> ${escapeHtml(q.transcript||q.ttsText||"Chưa cung cấp")}</p><p><b>Pinyin:</b> ${escapeHtml(q.pinyin||"Chưa cung cấp")}</p><p><b>Nghĩa:</b> ${escapeHtml(q.meaning||"Chưa cung cấp")}</p><small><b>Giải thích:</b> ${escapeHtml(q.why||"")}</small></div>`;
+  });
+  $("listenResult").innerHTML=resultHtml+`<button class="primary" id="listenBackHome" style="margin-top:14px">Về trang chủ</button>`;$("listenBackHome").onclick=()=>{$("listenQuizPanel").classList.add("hidden");show("home");};
+  try{await addDoc(collection(db,"results"),{type:"listening",uid:currentUser.uid,email:currentUser.email||"",level:currentListenLevel,totalQuestions:listenQuestions.length,autoGradedQuestions:autoCount,correctAnswers:autoCorrect,score,manualPending:manualCount>0,manualCount,answers:listenQuestions.map((q,i)=>({question:q.prompt||listenTypeNames[q.type],questionType:q.type,answer:listenAnswers[i]??null,correct:grading[i].correct,graded:grading[i].graded,expectedAnswer:q.expectedAnswer||q.acceptedAnswers||null})),createdAt:serverTimestamp()});$("listenSaveStatus").textContent="Đã lưu kết quả nghe vào tài khoản của bạn.";}catch(e){$("listenSaveStatus").textContent="Chưa lưu được kết quả: "+friendlyError(e);}
+}
+function toggleListenTypeFields(){const t=$("listenType").value;const groups={mcq:"listenMcqFields",picture:"listenPictureFields",tf:"listenTfFields",fill:"listenFillFields",match:"listenMatchFields",order:"listenOrderFields",dictation:"listenDictationFields",short:"listenShortFields"};Object.values(groups).forEach(id=>$(id).classList.add("hidden"));$(groups[t]).classList.remove("hidden");}
+$("listenType").onchange=toggleListenTypeFields;
+$("listenAudioMode").onchange=()=>{const mp3=$("listenAudioMode").value==="mp3";$("listenMp3Fields").classList.toggle("hidden",!mp3);$("listenTtsFields").classList.toggle("hidden",mp3);};
+function lines(id){return $(id).value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);}
+$("addListenQuestion").onclick=async()=>{
+  if(!isTeacher(currentUser)){$("listenTeacherMsg").textContent="Chỉ giáo viên mới được tạo bài nghe.";return;}
+  const type=$("listenType").value,mode=$("listenAudioMode").value,prompt=$("listenPrompt").value.trim(),audioUrl=$("listenAudioUrl").value.trim(),ttsText=$("listenTtsText").value.trim();
+  if(!prompt){$("listenTeacherMsg").textContent="Vui lòng nhập câu hỏi / yêu cầu.";return;}if(mode==="mp3"&&!audioUrl){$("listenTeacherMsg").textContent="Vui lòng nhập đường dẫn MP3.";return;}if(mode==="tts"&&!ttsText){$("listenTeacherMsg").textContent="Vui lòng nhập văn bản tiếng Trung cho TTS.";return;}
+  const data={level:$("listenNewLevel").value,type,audioMode:mode,audioUrl:mode==="mp3"?audioUrl:"",ttsText:mode==="tts"?ttsText:"",transcript:$("listenTranscript").value.trim()||(mode==="tts"?ttsText:""),pinyin:$("listenPinyin").value.trim(),meaning:$("listenMeaning").value.trim(),prompt,why:$("listenWhy").value.trim(),createdAt:serverTimestamp(),createdBy:currentUser.uid};
+  if(type==="mcq"){data.a=["listenA","listenB","listenC","listenD"].map(id=>$(id).value.trim());data.c=Number($("listenCorrect").value);data.correctIndex=data.c;if(data.a.some(x=>!x)){$("listenTeacherMsg").textContent="Nhập đủ 4 phương án.";return;}}
+  if(type==="picture"){data.options=[0,1,2,3].map(i=>({label:$("picLabel"+i).value.trim(),url:$("picUrl"+i).value.trim()}));data.correctIndex=Number($("picCorrect").value);if(data.options.some(o=>!o.url)){$("listenTeacherMsg").textContent="Cần nhập đủ 4 đường dẫn hình ảnh.";return;}}
+  if(type==="tf")data.correctIndex=Number($("listenTFAnswer").value);
+  if(type==="fill"||type==="dictation"){data.acceptedAnswers=lines(type==="fill"?"listenAccepted":"listenDictationAnswers");if(!data.acceptedAnswers.length){$("listenTeacherMsg").textContent="Nhập ít nhất một đáp án được chấp nhận.";return;}}
+  if(type==="match"){data.pairs=lines("listenPairs").map(line=>{const parts=line.split("|");return {left:(parts[0]||"").trim(),right:(parts[1]||"").trim()};}).filter(p=>p.left&&p.right);if(data.pairs.length<2){$("listenTeacherMsg").textContent="Nhập ít nhất 2 cặp theo mẫu: bên trái | bên phải.";return;}}
+  if(type==="order"){data.orderItems=lines("listenOrderItems");if(data.orderItems.length<2){$("listenTeacherMsg").textContent="Nhập ít nhất 2 mục theo đúng thứ tự.";return;}}
+  if(type==="short"){data.expectedAnswer=$("listenExpected").value.trim();if(!data.expectedAnswer){$("listenTeacherMsg").textContent="Nhập đáp án tham khảo hoặc tiêu chí chấm.";return;}}
+  $("addListenQuestion").disabled=true;
+  try{await addDoc(collection(db,"listeningQuestions"),data);$("listenTeacherMsg").textContent="Đã lưu bài nghe.";["listenAudioUrl","listenTtsText","listenTranscript","listenPinyin","listenMeaning","listenPrompt","listenA","listenB","listenC","listenD","listenAccepted","listenPairs","listenOrderItems","listenDictationAnswers","listenExpected","listenWhy",...Array.from({length:4},(_,i)=>"picLabel"+i),...Array.from({length:4},(_,i)=>"picUrl"+i)].forEach(id=>{if($(id))$(id).value="";});await loadListeningQuestions();}catch(e){$("listenTeacherMsg").textContent=friendlyError(e);}finally{$("addListenQuestion").disabled=false;}
+};
+async function loadListenReviews(){if(!isTeacher(currentUser))return;const area=$("listenReviewList");if(!area)return;area.textContent="Đang tải...";try{const snap=await getDocs(collection(db,"results"));const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.type==="listening"&&r.manualPending);if(!rows.length){area.textContent="Hiện không có bài nghe chờ chấm.";return;}area.innerHTML="";rows.forEach(r=>{const card=document.createElement("div");card.className="listen-result-item";const title=document.createElement("strong");title.textContent=`${r.email||r.uid} · ${r.level||""} · ${r.manualCount||0} câu tự luận`;const details=document.createElement("pre");details.style.whiteSpace="pre-wrap";details.textContent=(r.answers||[]).filter(a=>!a.graded).map((a,i)=>`Câu: ${a.question}\nTrả lời: ${typeof a.answer==="object"?JSON.stringify(a.answer):a.answer||"(trống)"}\nĐáp án tham khảo: ${JSON.stringify(a.expectedAnswer||"")}`).join("\n\n");const score=document.createElement("input");score.type="number";score.min="0";score.max="10";score.step="0.1";score.placeholder="Điểm tự luận (0–10)";const btn=document.createElement("button");btn.className="success";btn.textContent="Lưu điểm và hoàn tất chấm";btn.onclick=async()=>{const n=Number(score.value);if(score.value===""||n<0||n>10){alert("Nhập điểm từ 0 đến 10.");return;}btn.disabled=true;try{await updateDoc(doc(db,"results",r.id),{manualScore:n,manualPending:false,reviewedBy:currentUser.uid,reviewedAt:serverTimestamp()});card.remove();if(!area.children.length)area.textContent="Hiện không có bài nghe chờ chấm.";}catch(e){alert(friendlyError(e));btn.disabled=false;}};card.append(title,details,score,btn);area.appendChild(card);});}catch(e){area.textContent=friendlyError(e);}}
+$("refreshListenReviews").onclick=loadListenReviews;
+renderListenLevels();toggleListenTypeFields();
+
 $("addQuestion").onclick = async () => {
   if (!isTeacher(currentUser)) { $("teacherMsg").textContent = "Chỉ tài khoản giáo viên được phép thêm câu hỏi."; return; }
   const q = $("newQ").value.trim();
@@ -627,6 +841,7 @@ $("addQuestion").onclick = async () => {
 };
 
 renderLevels();
+renderListenLevels();
 </script>
 </body>
 </html>
