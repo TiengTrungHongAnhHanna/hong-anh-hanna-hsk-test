@@ -1,95 +1,36 @@
-
 <!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hồng Anh Hanna | HSK 3.0 Test Center</title>
-
 <style>
-:root{
-  --navy:#173c65;
-  --blue:#2f6fae;
-  --ink:#172536;
-  --muted:#667789;
-  --bg:#f3f6fa;
-  --line:#dce4ed;
-  --green:#16835d;
-}
+:root{--navy:#102f55;--blue:#1d4773;--gold:#c99a3b;--gold-light:#f6edda;--ink:#172536;--muted:#667789;--bg:#f7f8fa;--line:#e4e7ec;--white:#fff;--green:#16835d}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font:16px/1.5 Arial,sans-serif;
-}
-header{
-  background:linear-gradient(120deg,#12345a,#28699f);
-  color:white;
-  padding:28px 20px;
-}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#0d2748,#173f6b 72%,#244d73);color:white;padding:24px 20px;border-bottom:4px solid var(--gold)}
 .wrap{max-width:1040px;margin:auto;padding:0 16px}
 .brand{font-size:13px;letter-spacing:2px;opacity:.9}
 .hero h1{margin:8px 0 4px;font-size:clamp(25px,5vw,38px)}
 .hero p{margin:0;color:#e4effa}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
-button{
-  border:0;
-  border-radius:10px;
-  padding:11px 16px;
-  background:var(--blue);
-  color:#fff;
-  font-weight:700;
-  cursor:pointer;
-}
+button,.tab{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;transition:.18s ease}
 button:disabled{opacity:.45;cursor:not-allowed}
 nav button{background:#ffffff20;border:1px solid #ffffff55}
 nav button.active{background:#fff;color:var(--navy)}
 main{padding:26px 0 50px}
-.panel{
-  background:white;
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:22px;
-  margin:0 0 18px;
-  box-shadow:0 5px 18px #193b5b0a;
-}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 18px;box-shadow:0 5px 18px #193b5b0a}
 h2{margin:0 0 14px;color:var(--navy)}
 h3{margin:0 0 8px}
 .muted{color:var(--muted)}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:13px;
-}
-.level{
-  border:1px solid var(--line);
-  border-radius:13px;
-  padding:16px;
-  background:#fff;
-  text-align:left;
-  color:var(--ink);
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.level{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff;text-align:left;color:var(--ink)}
 .level:hover{border-color:var(--blue);background:#f7fbff}
 .level strong{display:block;color:var(--navy);font-size:20px}
 .level span{font-size:13px;color:var(--muted)}
-input,select,textarea{
-  width:100%;
-  padding:11px;
-  border:1px solid #cbd6e2;
-  border-radius:9px;
-  font:inherit;
-  margin:5px 0 12px;
-}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd6e2;border-radius:9px;font:inherit;margin:5px 0 12px}
 label{font-weight:700;font-size:14px}
-.choice{
-  display:block;
-  border:1px solid var(--line);
-  border-radius:10px;
-  padding:12px;
-  margin:9px 0;
-  cursor:pointer;
-}
+.choice{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0;cursor:pointer}
 .choice:hover{background:#f6faff}
 .choice input{width:auto;margin:0 8px 0 0}
 .primary{background:var(--navy)}
@@ -109,98 +50,188 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
 .status{font-size:14px;color:#fff;margin-top:8px}
 .auth-actions{display:flex;gap:8px;flex-wrap:wrap}
 .auth-actions button{flex:1}
-.student-row{
-  display:flex;
-  gap:12px;
-  align-items:center;
-  justify-content:space-between;
-  padding:12px 0;
-  border-bottom:1px solid var(--line);
-}
+.student-row{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
 .student-row:last-child{border-bottom:0}
 .student-email{min-width:0;overflow-wrap:anywhere}
-.pill{
-  display:inline-block;
-  border-radius:20px;
-  padding:4px 9px;
-  font-size:12px;
-  font-weight:700;
-  background:#fff2cc;
-  color:#805b00;
-}
+.pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:700;background:#fff2cc;color:#805b00}
 .pill.approved{background:#e4f6ed;color:#116342}
 .pill.blocked{background:#fde9e7;color:#963a2d}
-@media(max-width:600px){
-  .panel{padding:16px}
-  .row{gap:6px}
-  .question{font-size:20px}
-  .student-row{align-items:flex-start;flex-direction:column}
-}
+@media(max-width:600px){.panel{padding:16px}.row{gap:6px}.question{font-size:20px}.student-row{align-items:flex-start;flex-direction:column}}
+
+.hero .brand{font-weight:800;letter-spacing:2.2px;color:#f7dfad}
+.hero h1{font-size:clamp(26px,4vw,40px);letter-spacing:.2px}
+.hero .tagline{font-size:clamp(18px,2.8vw,25px);font-weight:800;color:#f4d58f;margin-top:8px}
+.hero .subline{font-size:14px;color:#e6edf5;margin-top:7px}
+nav button{white-space:nowrap}
+nav button:hover{background:#ffffff30}
+.gold-btn{background:var(--gold);color:#102f55}
+.hero-home{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 12px 34px #102f5510;margin-bottom:24px}
+.hero-copy{padding:30px}
+.hero-copy h2{font-size:clamp(25px,3vw,36px);line-height:1.18;margin-bottom:12px}
+.hero-copy .lead{font-size:17px;color:#42556b}
+.hero-image{width:100%;height:100%;min-height:320px;object-fit:cover;display:block}
+.eyebrow{color:#a77a24;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;font-size:12px}
+.tagline-inline{font-weight:800;color:var(--navy);font-size:19px}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0 24px}
+.feature-card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:15px;padding:18px;box-shadow:0 5px 18px #193b5b08}
+.feature-card h3{color:var(--navy);margin:7px 0}
+.feature-card p{color:var(--muted);font-size:14px;margin:0}
+.feature-icon{font-size:25px}
+.section-intro{max-width:760px;color:var(--muted);margin-top:-5px}
+.profile-layout{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start}
+.profile-photo{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:16px;border:4px solid #f4e6c6}
+.contact-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.contact-row a{display:inline-block;text-decoration:none;border-radius:10px;padding:11px 15px;font-weight:700}
+.contact-call{background:var(--navy);color:white}
+.contact-zalo{background:var(--gold-light);color:var(--navy)}
+.resource-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.resource-item{padding:17px;border:1px solid var(--line);border-radius:14px;background:white}
+.resource-item strong{display:block;color:var(--navy);margin-bottom:5px}
+.gold-line{height:3px;width:70px;background:var(--gold);border-radius:4px;margin:12px 0}
+.notice-gold{background:#fbf6ea;border-left:4px solid var(--gold);padding:13px 15px;border-radius:8px;color:#66502a}
+footer{border-top:1px solid var(--line);background:#102f55;color:#eaf0f6}
+footer a{color:#f2d18b}
+@media(max-width:760px){.hero-home{grid-template-columns:1fr}.hero-image{min-height:0;max-height:330px}.hero-copy{padding:22px}.profile-layout{grid-template-columns:1fr}.profile-photo{max-width:260px}.wrap{padding:0 12px}}
+
 </style>
 </head>
-
 <body>
-
 <header>
-  <div class="wrap hero">
-    <div class="brand">TIẾNG TRUNG HỒNG ANH HANNA</div>
-    <h1>HSK 3.0 TEST CENTER</h1>
-    <p>Nền tảng luyện tập và kiểm tra tiếng Trung trực tuyến</p>
-    <div id="accountStatus" class="status">Đang kiểm tra tài khoản...</div>
-
-    <nav>
-      <button class="active" data-view="home">Trang chủ</button>
-      <button data-view="exam">Làm bài kiểm tra</button>
-      <button data-view="teacher" id="teacherNav" class="hidden">Khu vực giáo viên</button>
-      <button data-view="account" id="accountNav">Đăng nhập / Đăng ký</button>
-    </nav>
-  </div>
+<div class="wrap hero">
+  <div class="brand">TIẾNG TRUNG HỒNG ANH HANNA</div>
+  <h1>ỨNG DỤNG TRONG DOANH NGHIỆP TRUNG QUỐC</h1>
+  <div class="tagline">HSK không chỉ để thi mà còn dùng trong công việc.</div>
+  <p class="subline">HSK 3.0 · Giao tiếp doanh nghiệp · Thương mại · Thu mua · Xuất nhập khẩu</p>
+  <div id="accountStatus" class="status">Đang kiểm tra tài khoản...</div>
+  <nav>
+    <button class="active" data-view="home">Trang chủ</button>
+    <button data-view="exam">Luyện thi HSK 3.0</button>
+    <button data-view="business">Tiếng Trung doanh nghiệp</button>
+    <button data-view="trade">Thương mại – Thu mua – XNK</button>
+    <button data-view="library">Thư viện tài liệu</button>
+    <button data-view="about">Giảng viên</button>
+    <button data-view="teacher" id="teacherNav" class="hidden">Khu vực giáo viên</button>
+    <button data-view="account" id="accountNav">Đăng nhập / Đăng ký</button>
+  </nav>
+</div>
 </header>
 
 <main class="wrap">
-
 <section id="home" class="view">
-  <div class="panel">
-    <h2>Chào mừng chị và các học viên!</h2>
-    <p class="muted">
-      Đăng nhập để làm bài kiểm tra và lưu kết quả học tập trên nhiều thiết bị.
-      Tài khoản mới cần được giáo viên duyệt trước khi làm bài.
-    </p>
+  <div class="hero-home">
+    <div class="hero-copy">
+      <div class="eyebrow">Học tiếng Trung để tự tin làm việc</div>
+      <h2>Vững nền tảng HSK 3.0 – Thành thạo tiếng Trung trong công việc</h2>
+      <div class="gold-line"></div>
+      <p class="lead">Học có hệ thống, luyện phản xạ giao tiếp và từng bước ứng dụng tiếng Trung vào môi trường doanh nghiệp Trung Quốc.</p>
+      <p class="tagline-inline">HSK không chỉ để thi mà còn dùng trong công việc.</p>
+      <div class="contact-row">
+        <a class="contact-call" href="tel:0365328952">☎ Gọi 0365 328 952</a>
+        <a class="contact-zalo" href="https://zalo.me/0365328952" target="_blank" rel="noopener">Nhắn Zalo</a>
+      </div>
+    </div>
+    <img class="hero-image" src="hanna-banner.png" alt="Cô Hồng Anh Hanna – Tiếng Trung ứng dụng trong doanh nghiệp">
   </div>
 
-  <h2>Chọn cấp độ HSK</h2>
-  <div class="grid" id="levels"></div>
+  <div class="panel">
+    <div class="eyebrow">Hệ thống học tập</div>
+    <h2>Học tiếng Trung theo định hướng HSK 3.0</h2>
+    <p class="muted">Luyện tập theo cấp độ 1–9, kết hợp từ vựng, ngữ pháp và kỹ năng ngôn ngữ. Ngân hàng câu hỏi sẽ được rà soát, phân loại và bổ sung theo định hướng HSK 3.0; không mặc định mọi câu hỏi mẫu hiện có đã được chuẩn hóa theo khung mới.</p>
+    <div class="notice-gold">Lộ trình học tập hướng đến khả năng sử dụng tiếng Trung trong học tập, giao tiếp và công việc thực tế.</div>
+  </div>
 
-  <div class="panel" style="margin-top:18px">
-    <h3>Hệ thống học tập Hồng Anh Hanna</h3>
-    <p class="muted">
-      Câu hỏi mẫu được tích hợp sẵn. Câu hỏi do giáo viên tạo sẽ được lưu trực tuyến trên Firebase.
-    </p>
+  <h2>Các chương trình đào tạo</h2>
+  <div class="feature-grid">
+    <article class="feature-card"><div class="feature-icon">📘</div><h3>HSK 3.0</h3><p>Từ vựng, ngữ pháp, nghe, đọc, viết và luyện tập theo cấp độ.</p></article>
+    <article class="feature-card"><div class="feature-icon">🏢</div><h3>Tiếng Trung doanh nghiệp</h3><p>Giao tiếp công sở, nhà máy, sản xuất, nhân sự và xử lý tình huống.</p></article>
+    <article class="feature-card"><div class="feature-icon">🤝</div><h3>Thương mại – Thu mua</h3><p>Hỏi giá, báo giá, nhà cung cấp, đàm phán, đơn hàng và hợp đồng.</p></article>
+    <article class="feature-card"><div class="feature-icon">🚢</div><h3>Xuất nhập khẩu – Logistics</h3><p>Chứng từ, vận chuyển, giao nhận, thanh toán và quy trình XNK.</p></article>
+  </div>
+
+  <h2>Chọn cấp độ HSK 3.0</h2>
+  <p class="section-intro">Chọn cấp độ để truy cập bài luyện tập. Học viên cần đăng nhập và được giáo viên duyệt trước khi làm bài.</p>
+  <div class="grid" id="levels"></div>
+</section>
+
+<section id="business" class="view hidden">
+  <div class="panel">
+    <div class="eyebrow">Tiếng Trung ứng dụng</div>
+    <h2>Tiếng Trung doanh nghiệp</h2>
+    <p class="section-intro">Học cách sử dụng tiếng Trung trong môi trường làm việc thực tế, từ giao tiếp hằng ngày đến phối hợp công việc.</p>
+    <div class="resource-list">
+      <div class="resource-item"><strong>Giao tiếp công sở</strong><span class="muted">Chào hỏi, trao đổi, họp, báo cáo và phối hợp với đồng nghiệp.</span></div>
+      <div class="resource-item"><strong>Nhà máy – sản xuất</strong><span class="muted">Dây chuyền, tiến độ, sản lượng, chất lượng và an toàn.</span></div>
+      <div class="resource-item"><strong>Nhân sự – hành chính</strong><span class="muted">Tuyển dụng, phỏng vấn, chấm công, nghỉ phép và nội quy.</span></div>
+      <div class="resource-item"><strong>Kho vận – kỹ thuật</strong><span class="muted">Nhập xuất kho, kiểm kê, thiết bị, sự cố và bàn giao.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="trade" class="view hidden">
+  <div class="panel">
+    <div class="eyebrow">Định hướng chuyên sâu dài hạn</div>
+    <h2>Tiếng Trung thương mại – Thu mua – Xuất nhập khẩu</h2>
+    <p class="section-intro">Chuyên mục phát triển theo lộ trình, kết hợp ngôn ngữ chuyên ngành với kiến thức quy trình và tình huống nghiệp vụ.</p>
+    <div class="resource-list">
+      <div class="resource-item"><strong>Tiếng Trung thương mại</strong><span class="muted">Giao dịch, hỏi giá, báo giá, thương lượng, email và chăm sóc đối tác.</span></div>
+      <div class="resource-item"><strong>Tiếng Trung thu mua</strong><span class="muted">Tìm nhà cung cấp, so sánh báo giá, đặt hàng, theo dõi tiến độ và xử lý phát sinh.</span></div>
+      <div class="resource-item"><strong>Tiếng Trung xuất nhập khẩu</strong><span class="muted">Chứng từ, khai báo, giao nhận, vận tải, thanh toán và thuật ngữ XNK.</span></div>
+      <div class="resource-item"><strong>Logistics và chuỗi cung ứng</strong><span class="muted">Kho bãi, vận chuyển, lịch tàu, giao hàng và phối hợp các bên.</span></div>
+    </div>
+    <div class="notice-gold" style="margin-top:16px">Nội dung chuyên sâu sẽ được xây dựng và kiểm chứng từng bước. Tài liệu mẫu không thay thế tư vấn pháp lý, hải quan hoặc nghiệp vụ chuyên môn cho từng lô hàng.</div>
+  </div>
+</section>
+
+<section id="library" class="view hidden">
+  <div class="panel">
+    <div class="eyebrow">Học liệu song ngữ</div>
+    <h2>Thư viện tài liệu doanh nghiệp</h2>
+    <p class="section-intro">Không gian tập hợp tài liệu phục vụ học tiếng Trung và luyện tập tình huống công việc.</p>
+    <div class="resource-list">
+      <div class="resource-item"><strong>📄 Tài liệu Trung – Việt</strong><span class="muted">Từ vựng, cụm từ và mẫu câu theo chủ đề.</span></div>
+      <div class="resource-item"><strong>✉️ Mẫu email và hội thoại</strong><span class="muted">Trao đổi công việc, hỏi giá, xác nhận đơn hàng và báo cáo.</span></div>
+      <div class="resource-item"><strong>📦 Biểu mẫu doanh nghiệp</strong><span class="muted">Mẫu tham khảo về đơn hàng, báo giá, giao nhận và kiểm kê.</span></div>
+      <div class="resource-item"><strong>🎧 Audio và bài tập</strong><span class="muted">Luyện nghe, phản xạ và thực hành theo tình huống.</span></div>
+    </div>
+    <p class="muted" style="margin-top:16px">Thư viện hiện là khung chuyên mục. Tài liệu sẽ được bổ sung sau và thiết lập quyền truy cập theo từng nhóm học viên.</p>
+  </div>
+</section>
+
+<section id="about" class="view hidden">
+  <div class="panel">
+    <div class="profile-layout">
+      <img class="profile-photo" src="hanna-profile.png" alt="Chân dung cô Hồng Anh Hanna">
+      <div>
+        <div class="eyebrow">Giới thiệu giảng viên</div>
+        <h2>Đặng Thị Hồng Anh</h2>
+        <h3 style="color:var(--gold)">Cô Hồng Anh Hanna</h3>
+        <p class="muted">Giáo viên tiếng Trung · Người sáng lập thương hiệu Tiếng Trung Hồng Anh Hanna</p>
+        <p>Định hướng đào tạo tiếng Trung theo HSK 3.0, kết hợp giao tiếp thực tế và ứng dụng trong môi trường doanh nghiệp Trung Quốc.</p>
+        <p><strong>Hướng phát triển chuyên môn:</strong> Tiếng Trung doanh nghiệp, thương mại, thu mua và xuất nhập khẩu.</p>
+        <p><strong>Quan điểm đào tạo:</strong> HSK không chỉ để thi mà còn dùng trong công việc.</p>
+        <div class="contact-row">
+          <a class="contact-call" href="tel:0365328952">☎ 0365 328 952</a>
+          <a class="contact-zalo" href="https://zalo.me/0365328952" target="_blank" rel="noopener">Zalo 0365 328 952</a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
 <section id="account" class="view hidden">
   <div class="panel">
     <h2>Tài khoản học viên</h2>
-    <p class="muted">
-      Học viên đăng ký bằng email và mật khẩu.
-      Sau khi đăng ký, tài khoản ở trạng thái chờ giáo viên duyệt.
-    </p>
-
+    <p class="muted">Học viên đăng ký bằng email và mật khẩu. Sau khi đăng ký, tài khoản ở trạng thái chờ giáo viên duyệt.</p>
     <label>Email</label>
     <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com">
-
     <label>Mật khẩu</label>
     <input id="authPassword" type="password" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự">
-
     <div class="auth-actions">
       <button class="primary" id="registerBtn">Đăng ký tài khoản</button>
       <button class="secondary" id="loginBtn">Đăng nhập</button>
     </div>
-
     <p id="authMsg" class="muted" role="status"></p>
     <div id="approvalNotice" class="notice hidden"></div>
-
     <div id="signedInBox" class="notice hidden">
       <strong>Tài khoản đang đăng nhập:</strong>
       <div id="signedInEmail"></div>
@@ -212,118 +243,60 @@ footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
 <section id="exam" class="view hidden">
   <div class="panel">
     <div class="row">
-      <div>
-        <h2 id="examTitle">Bài kiểm tra HSK</h2>
-        <small id="progress">Câu 1</small>
-      </div>
-      <div style="text-align:right">
-        <strong id="scoreLive">0/0</strong>
-      </div>
+      <div><h2 id="examTitle">Bài kiểm tra HSK</h2><small id="progress">Câu 1</small></div>
+      <div style="text-align:right"><strong id="scoreLive">0/0</strong></div>
     </div>
-
     <div id="quizArea"></div>
-
     <div class="row">
       <button class="secondary" id="prev">Câu trước</button>
       <button class="primary" id="next">Câu tiếp theo</button>
     </div>
-
     <div id="result" class="hidden"></div>
   </div>
 </section>
 
 <section id="teacher" class="view hidden">
-
   <div class="panel">
     <h2>Khu vực giáo viên</h2>
-    <p class="muted">
-      Chỉ tài khoản giáo viên được phép thêm câu hỏi và duyệt tài khoản học viên.
-    </p>
-
+    <p class="muted">Chỉ tài khoản giáo viên được phép thêm câu hỏi và duyệt tài khoản học viên.</p>
     <label>Cấp độ</label>
     <select id="newLevel">
-      <option>HSK 1</option>
-      <option>HSK 2</option>
-      <option>HSK 3</option>
-      <option>HSK 4</option>
-      <option>HSK 5</option>
-      <option>HSK 6</option>
-      <option>HSK 7–9</option>
+      <option>HSK 1</option><option>HSK 2</option><option>HSK 3</option>
+      <option>HSK 4</option><option>HSK 5</option><option>HSK 6</option><option>HSK 7–9</option>
     </select>
-
-    <label>Câu hỏi (tiếng Trung)</label>
-    <input id="newQ" placeholder="例如：努力是什么意思？">
-
-    <label>Đáp án A</label>
-    <input id="a" placeholder="Cố gắng">
-
-    <label>Đáp án B</label>
-    <input id="b" placeholder="Nghỉ ngơi">
-
-    <label>Đáp án C</label>
-    <input id="c" placeholder="Chuẩn bị">
-
-    <label>Đáp án D</label>
-    <input id="d" placeholder="Thành công">
-
+    <label>Câu hỏi (tiếng Trung)</label><input id="newQ" placeholder="例如：努力是什么意思？">
+    <label>Đáp án A</label><input id="a" placeholder="Cố gắng">
+    <label>Đáp án B</label><input id="b" placeholder="Nghỉ ngơi">
+    <label>Đáp án C</label><input id="c" placeholder="Chuẩn bị">
+    <label>Đáp án D</label><input id="d" placeholder="Thành công">
     <label>Đáp án đúng</label>
-    <select id="correct">
-      <option value="0">A</option>
-      <option value="1">B</option>
-      <option value="2">C</option>
-      <option value="3">D</option>
-    </select>
-
+    <select id="correct"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select>
     <button class="primary" id="addQuestion">Lưu câu hỏi lên hệ thống</button>
     <p id="teacherMsg" class="muted" role="status"></p>
   </div>
 
   <div class="panel">
     <div class="row">
-      <div>
-        <h2>Quản lý học viên</h2>
-        <p class="muted">
-          Học viên đăng ký mới sẽ xuất hiện tại đây với trạng thái chờ duyệt.
-        </p>
-      </div>
+      <div><h2>Quản lý học viên</h2><p class="muted">Học viên đăng ký mới sẽ xuất hiện tại đây với trạng thái chờ duyệt.</p></div>
       <button class="secondary" id="refreshStudents">Làm mới danh sách</button>
     </div>
-
     <div id="studentList" class="muted">Đang tải danh sách học viên...</div>
     <p id="studentMsg" class="muted" role="status"></p>
   </div>
-
 </section>
 </main>
-
-<footer>© Tiếng Trung Hồng Anh Hanna · HSK 3.0 Test Center</footer>
+<footer>© Tiếng Trung Hồng Anh Hanna · HSK 3.0 · Tiếng Trung ứng dụng trong doanh nghiệp<br>Liên hệ: <a href="tel:0365328952">0365 328 952</a> · <a href="https://zalo.me/0365328952" target="_blank" rel="noopener">Zalo</a></footer>
 
 <script type="module">
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
 import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
 import {
-  getFirestore,
-  collection,
-  getDocs,
-  addDoc,
-  serverTimestamp,
-  doc,
-  getDoc,
-  setDoc,
-  updateDoc
+  getFirestore, collection, getDocs, addDoc, serverTimestamp,
+  doc, getDoc, setDoc, updateDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
-
-/* 1. KẾT NỐI FIREBASE */
 
 const firebaseConfig = {
   apiKey: "AIzaSyCNKmnPsSqhCJZuh7usxZxb0xfpBfphJwM",
@@ -335,234 +308,117 @@ const firebaseConfig = {
 };
 
 const TEACHER_UID = "nJGx5uMvdmZgD1qHO97OcfkIDAh2";
-
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
-const levels = [
-  "HSK 1","HSK 2","HSK 3","HSK 4","HSK 5","HSK 6","HSK 7–9"
-];
-
-
-/* 2. CÂU HỎI MẪU */
+const levels = ["HSK 1","HSK 2","HSK 3","HSK 4","HSK 5","HSK 6","HSK 7–9"];
 
 const sample = [
-  {
-    level:"HSK 1",
-    q:"你好 có nghĩa là gì?",
-    a:["Xin chào","Tạm biệt","Cảm ơn","Xin lỗi"],
-    c:0,
-    why:"你好 (nǐ hǎo) nghĩa là xin chào."
-  },
-  {
-    level:"HSK 1",
-    q:"我 ____ 学生。",
-    a:["是","有","在","去"],
-    c:0,
-    why:"是 dùng để nối chủ ngữ với danh từ chỉ thân phận."
-  },
-  {
-    level:"HSK 2",
-    q:"昨天 có nghĩa là gì?",
-    a:["Ngày mai","Hôm qua","Hôm nay","Tuần sau"],
-    c:1,
-    why:"昨天 (zuótiān) nghĩa là hôm qua."
-  },
-  {
-    level:"HSK 3",
-    q:"因为……所以…… biểu thị quan hệ gì?",
-    a:["Điều kiện","Nguyên nhân – kết quả","Lựa chọn","Nhượng bộ"],
-    c:1,
-    why:"因为……所以…… diễn đạt nguyên nhân và kết quả."
-  }
+  {level:"HSK 1",q:"你好 có nghĩa là gì?",a:["Xin chào","Tạm biệt","Cảm ơn","Xin lỗi"],c:0,why:"你好 (nǐ hǎo) nghĩa là xin chào."},
+  {level:"HSK 1",q:"我 ____ 学生。",a:["是","有","在","去"],c:0,why:"是 dùng để nối chủ ngữ với danh từ chỉ thân phận."},
+  {level:"HSK 2",q:"昨天 có nghĩa là gì?",a:["Ngày mai","Hôm qua","Hôm nay","Tuần sau"],c:1,why:"昨天 (zuótiān) nghĩa là hôm qua."},
+  {level:"HSK 3",q:"因为……所以…… biểu thị quan hệ gì?",a:["Điều kiện","Nguyên nhân – kết quả","Lựa chọn","Nhượng bộ"],c:1,why:"因为……所以…… diễn đạt nguyên nhân và kết quả."}
 ];
 
-
-/* 3. BIẾN HỆ THỐNG */
-
-let cloudQuestions = [];
-let questions = [];
-let index = 0;
-let answers = {};
-let currentLevel = "";
-let currentUser = null;
-let currentProfile = null;
-let isApproved = false;
-
+let cloudQuestions = [], questions = [], index = 0, answers = {};
+let currentLevel = "", currentUser = null, currentProfile = null, isApproved = false;
 const $ = id => document.getElementById(id);
-
 const isTeacher = user => !!user && user.uid === TEACHER_UID;
 
-
-/* 4. CHUYỂN TRANG */
-
 function show(view) {
-  document.querySelectorAll(".view").forEach(x => {
-    x.classList.add("hidden");
-  });
-
+  document.querySelectorAll(".view").forEach(x => x.classList.add("hidden"));
   $(view).classList.remove("hidden");
-
-  document.querySelectorAll("nav button[data-view]").forEach(b => {
-    b.classList.toggle("active", b.dataset.view === view);
-  });
+  document.querySelectorAll("nav button[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === view));
 }
 
 document.querySelectorAll("nav button[data-view]").forEach(b => {
   b.onclick = () => {
     const view = b.dataset.view;
-
-    if (view === "teacher" && !isTeacher(currentUser)) {
-      show("account");
-      return;
-    }
-
+    if (view === "teacher" && !isTeacher(currentUser)) { show("account"); return; }
     if (view === "exam" && !isTeacher(currentUser) && !isApproved) {
       show("account");
-
-      $("authMsg").textContent = currentUser
-        ? "Tài khoản của bạn chưa được giáo viên duyệt. Vui lòng chờ thông báo."
-        : "Vui lòng đăng nhập. Tài khoản mới cần được giáo viên duyệt trước khi làm bài.";
-
+      $("authMsg").textContent = currentUser ? "Tài khoản của bạn chưa được giáo viên duyệt. Vui lòng chờ thông báo." : "Vui lòng đăng nhập. Tài khoản mới cần được giáo viên duyệt trước khi làm bài.";
       return;
     }
-
     show(view);
   };
 });
 
-
-/* 5. THÔNG BÁO LỖI */
-
 function friendlyError(error) {
   const code = error?.code || "";
-
   const messages = {
-    "auth/email-already-in-use":"Email này đã được đăng ký. Hãy đăng nhập.",
+    "auth/email-already-in-use":"Email này đã được đăng ký. Chị/học viên hãy đăng nhập.",
     "auth/invalid-email":"Địa chỉ email chưa đúng định dạng.",
     "auth/weak-password":"Mật khẩu cần có ít nhất 6 ký tự.",
     "auth/invalid-credential":"Email hoặc mật khẩu không chính xác.",
-    "auth/user-not-found":"Không tìm thấy tài khoản.",
+    "auth/user-not-found":"Không tìm thấy tài khoản. Hãy kiểm tra email hoặc đăng ký mới.",
     "auth/wrong-password":"Mật khẩu không chính xác.",
     "auth/too-many-requests":"Có quá nhiều lần thử. Vui lòng chờ rồi thử lại.",
     "permission-denied":"Firebase đang từ chối quyền truy cập. Cần kiểm tra Firestore Rules.",
-    "unavailable":"Không kết nối được Firebase. Hãy kiểm tra mạng."
+    "unavailable":"Không kết nối được Firebase. Hãy kiểm tra mạng rồi thử lại."
   };
-
-  return messages[code] ||
-    ("Có lỗi xảy ra: " + (error?.message || "Vui lòng thử lại."));
+  return messages[code] || ("Có lỗi xảy ra: " + (error?.message || "Vui lòng thử lại."));
 }
-
-
-/* 6. TẠO HỒ SƠ HỌC VIÊN */
 
 async function ensureStudentProfile(user) {
   const profileRef = doc(db, "users", user.uid);
   const snap = await getDoc(profileRef);
-
   if (!snap.exists()) {
-    const profile = {
+    await setDoc(profileRef, {
       email: user.email || "",
       status: "pending",
       createdAt: serverTimestamp()
-    };
-
-    await setDoc(profileRef, profile);
-
-    return {
-      email:user.email || "",
-      status:"pending"
-    };
+    });
+    return {email:user.email || "",status:"pending"};
   }
-
   return snap.data();
 }
-
-
-/* 7. ĐĂNG KÝ */
 
 $("registerBtn").onclick = async () => {
   const email = $("authEmail").value.trim();
   const password = $("authPassword").value;
-
-  if (!email || !password) {
-    $("authMsg").textContent = "Vui lòng nhập email và mật khẩu.";
-    return;
-  }
-
-  if (password.length < 6) {
-    $("authMsg").textContent = "Mật khẩu cần có ít nhất 6 ký tự.";
-    return;
-  }
-
+  if (!email || !password) { $("authMsg").textContent = "Vui lòng nhập email và mật khẩu."; return; }
+  if (password.length < 6) { $("authMsg").textContent = "Mật khẩu cần có ít nhất 6 ký tự."; return; }
   $("registerBtn").disabled = true;
-
   try {
-    await createUserWithEmailAndPassword(auth, email, password);
-
-    $("authMsg").textContent =
-      "Đăng ký thành công. Tài khoản đang chờ giáo viên duyệt.";
-
+    const credential = await createUserWithEmailAndPassword(auth, email, password);
+    await setDoc(doc(db, "users", credential.user.uid), {
+      email: credential.user.email || email,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+    $("authMsg").textContent = "Đăng ký thành công. Tài khoản đang chờ giáo viên duyệt.";
   } catch (e) {
     $("authMsg").textContent = friendlyError(e);
-
   } finally {
     $("registerBtn").disabled = false;
   }
 };
 
-
-/* 8. ĐĂNG NHẬP */
-
 $("loginBtn").onclick = async () => {
-  const email = $("authEmail").value.trim();
-  const password = $("authPassword").value;
-
-  if (!email || !password) {
-    $("authMsg").textContent = "Vui lòng nhập email và mật khẩu.";
-    return;
-  }
-
+  const email = $("authEmail").value.trim(), password = $("authPassword").value;
+  if (!email || !password) { $("authMsg").textContent = "Vui lòng nhập email và mật khẩu."; return; }
   $("loginBtn").disabled = true;
-
   try {
     await signInWithEmailAndPassword(auth, email, password);
-
-    $("authMsg").textContent =
-      "Đăng nhập thành công. Website đang kiểm tra trạng thái duyệt.";
-
+    $("authMsg").textContent = "Đăng nhập thành công. Website đang kiểm tra trạng thái duyệt.";
   } catch (e) {
     $("authMsg").textContent = friendlyError(e);
-
   } finally {
     $("loginBtn").disabled = false;
   }
 };
 
-
-/* 9. ĐĂNG XUẤT */
-
 $("logoutBtn").onclick = async () => {
-  try {
-    await signOut(auth);
-    $("authMsg").textContent = "Bạn đã đăng xuất.";
-
-  } catch (e) {
-    $("authMsg").textContent = friendlyError(e);
-  }
+  try { await signOut(auth); $("authMsg").textContent = "Bạn đã đăng xuất."; }
+  catch (e) { $("authMsg").textContent = friendlyError(e); }
 };
-
-
-/* 10. KIỂM TRA TÀI KHOẢN KHI ĐĂNG NHẬP */
 
 onAuthStateChanged(auth, async user => {
   currentUser = user;
   currentProfile = null;
   isApproved = false;
-
   const teacher = isTeacher(user);
-
   $("teacherNav").classList.toggle("hidden", !teacher);
   $("signedInBox").classList.toggle("hidden", !user);
   $("signedInEmail").textContent = user?.email || "";
@@ -571,490 +427,206 @@ onAuthStateChanged(auth, async user => {
   if (!user) {
     $("accountStatus").textContent = "Bạn chưa đăng nhập.";
     $("accountNav").textContent = "Đăng nhập / Đăng ký";
-
     cloudQuestions = [];
     renderLevels();
     return;
   }
 
   $("accountNav").textContent = "Tài khoản";
-
   if (teacher) {
     isApproved = true;
-
-    $("accountStatus").textContent =
-      `Đã đăng nhập: ${user.email} · Giáo viên`;
-
+    $("accountStatus").textContent = `Đã đăng nhập: ${user.email} · Giáo viên`;
     try {
       await loadCloudQuestions();
       await loadStudents();
-
     } catch (e) {
       console.error(e);
       $("teacherMsg").textContent = friendlyError(e);
     }
-
   } else {
-    $("accountStatus").textContent =
-      `Đã đăng nhập: ${user.email} · Học viên`;
-
+    $("accountStatus").textContent = `Đã đăng nhập: ${user.email} · Học viên`;
     try {
       currentProfile = await ensureStudentProfile(user);
-
       isApproved = currentProfile.status === "approved";
-
       if (isApproved) {
-        $("approvalNotice").textContent =
-          "Tài khoản đã được giáo viên duyệt. Bạn có thể làm bài kiểm tra.";
-
+        $("approvalNotice").textContent = "Tài khoản đã được giáo viên duyệt. Bạn có thể làm bài kiểm tra.";
         $("approvalNotice").classList.remove("hidden");
-
         await loadCloudQuestions();
-
       } else {
         const message = currentProfile.status === "blocked"
           ? "Tài khoản hiện đã bị khóa quyền làm bài. Vui lòng liên hệ giáo viên."
           : "Tài khoản của bạn đang chờ giáo viên duyệt. Bạn chưa thể làm bài kiểm tra.";
-
         $("approvalNotice").textContent = message;
         $("approvalNotice").classList.remove("hidden");
-
         cloudQuestions = [];
       }
-
     } catch (e) {
       console.error(e);
       $("authMsg").textContent = friendlyError(e);
       cloudQuestions = [];
     }
   }
-
   renderLevels();
 });
 
-
-/* 11. TẢI CÂU HỎI TỪ FIREBASE */
-
 async function loadCloudQuestions() {
   const snap = await getDocs(collection(db, "questions"));
-
-  cloudQuestions = snap.docs.map(d => ({
-    id:d.id,
-    ...d.data()
-  }));
-
+  cloudQuestions = snap.docs.map(d => ({id:d.id,...d.data()}));
   renderLevels();
 }
 
-
-/* 12. GIÁO VIÊN QUẢN LÝ HỌC VIÊN */
-
 async function loadStudents() {
   if (!isTeacher(currentUser)) return;
-
   const list = $("studentList");
   list.textContent = "Đang tải danh sách học viên...";
-
   try {
     const snap = await getDocs(collection(db, "users"));
-
     const students = snap.docs
-      .map(d => ({
-        uid:d.id,
-        ...d.data()
-      }))
+      .map(d => ({uid:d.id,...d.data()}))
       .filter(s => s.uid !== TEACHER_UID)
-      .sort((a,b) =>
-        (a.email || "").localeCompare(b.email || "")
-      );
-
+      .sort((a,b) => (a.email || "").localeCompare(b.email || ""));
     list.innerHTML = "";
-
     if (!students.length) {
       list.textContent = "Chưa có học viên đăng ký.";
       return;
     }
-
     students.forEach(student => {
       const row = document.createElement("div");
       row.className = "student-row";
-
       const info = document.createElement("div");
       info.className = "student-email";
-
       const email = document.createElement("strong");
       email.textContent = student.email || "(Không có email)";
-
       const status = document.createElement("div");
       status.className = "muted";
-
-      status.textContent =
-        student.status === "approved"
-          ? "Đã được duyệt"
-          : student.status === "blocked"
-          ? "Đã khóa"
-          : "Chờ duyệt";
-
+      status.textContent = student.status === "approved" ? "Đã được duyệt" : student.status === "blocked" ? "Đã khóa" : "Chờ duyệt";
       info.append(email,status);
-
       const actions = document.createElement("div");
-
       const badge = document.createElement("span");
-
-      badge.className =
-        "pill " +
-        (student.status === "approved"
-          ? "approved"
-          : student.status === "blocked"
-          ? "blocked"
-          : "");
-
-      badge.textContent =
-        student.status === "approved"
-          ? "Đã duyệt"
-          : student.status === "blocked"
-          ? "Đã khóa"
-          : "Chờ duyệt";
-
+      badge.className = "pill " + (student.status === "approved" ? "approved" : student.status === "blocked" ? "blocked" : "");
+      badge.textContent = student.status === "approved" ? "Đã duyệt" : student.status === "blocked" ? "Đã khóa" : "Chờ duyệt";
       actions.appendChild(badge);
-
       if (student.status !== "approved") {
         const approve = document.createElement("button");
-
         approve.className = "success";
         approve.style.marginLeft = "8px";
         approve.textContent = "Duyệt";
-
         approve.onclick = async () => {
           approve.disabled = true;
-
           try {
-            await updateDoc(
-              doc(db, "users", student.uid),
-              {status:"approved"}
-            );
-
-            $("studentMsg").textContent =
-              "Đã duyệt tài khoản " + (student.email || "") + ".";
-
+            await updateDoc(doc(db, "users", student.uid), {status:"approved"});
+            $("studentMsg").textContent = "Đã duyệt tài khoản " + (student.email || "") + ".";
             await loadStudents();
-
           } catch (e) {
             $("studentMsg").textContent = friendlyError(e);
             approve.disabled = false;
           }
         };
-
         actions.appendChild(approve);
       }
-
-      if (student.status !== "blocked") {
-        const block = document.createElement("button");
-
-        block.className = "danger";
-        block.style.marginLeft = "8px";
-        block.textContent = "Khóa";
-
-        block.onclick = async () => {
-          block.disabled = true;
-
-          try {
-            await updateDoc(
-              doc(db, "users", student.uid),
-              {status:"blocked"}
-            );
-
-            $("studentMsg").textContent =
-              "Đã khóa tài khoản " + (student.email || "") + ".";
-
-            await loadStudents();
-
-          } catch (e) {
-            $("studentMsg").textContent = friendlyError(e);
-            block.disabled = false;
-          }
-        };
-
-        actions.appendChild(block);
-      }
-
       row.append(info,actions);
       list.appendChild(row);
     });
-
   } catch (e) {
     list.textContent = friendlyError(e);
   }
 }
-
 $("refreshStudents").onclick = loadStudents;
 
-
-/* 13. HIỂN THỊ CẤP ĐỘ HSK */
-
-function allQ() {
-  return [...sample,...cloudQuestions];
-}
+function allQ() { return [...sample,...cloudQuestions]; }
 
 function renderLevels() {
-  $("levels").innerHTML = levels.map(level => `
-    <button class="level" data-level="${level}">
-      <strong>${level}</strong>
-      <span>Chọn cấp độ để luyện tập</span>
-    </button>
-  `).join("");
-
-  document.querySelectorAll("[data-level]").forEach(button => {
-    button.onclick = () => start(button.dataset.level);
-  });
+  $("levels").innerHTML = levels.map(l => `<button class="level" data-level="${l}"><strong>${l}</strong><span>Chọn cấp độ để luyện tập</span></button>`).join("");
+  document.querySelectorAll("[data-level]").forEach(b => { b.onclick = () => start(b.dataset.level); });
 }
-
-
-/* 14. BẮT ĐẦU BÀI KIỂM TRA */
 
 function start(level) {
   if (!currentUser) {
-    $("authMsg").textContent =
-      "Vui lòng đăng nhập. Tài khoản mới cần được giáo viên duyệt trước khi làm bài.";
-
-    show("account");
-    return;
+    $("authMsg").textContent = "Vui lòng đăng nhập. Tài khoản mới cần được giáo viên duyệt trước khi làm bài.";
+    show("account"); return;
   }
-
   if (!isTeacher(currentUser) && !isApproved) {
     show("account");
-
-    $("authMsg").textContent =
-      currentProfile?.status === "blocked"
-        ? "Tài khoản đã bị khóa quyền làm bài. Vui lòng liên hệ giáo viên."
-        : "Tài khoản đang chờ giáo viên duyệt. Bạn chưa thể làm bài kiểm tra.";
-
+    $("authMsg").textContent = currentProfile?.status === "blocked"
+      ? "Tài khoản đã bị khóa quyền làm bài. Vui lòng liên hệ giáo viên."
+      : "Tài khoản đang chờ giáo viên duyệt. Bạn chưa thể làm bài kiểm tra.";
     return;
   }
-
   questions = allQ().filter(q => q.level === level);
-
-  if (!questions.length) {
-    alert("Cấp độ này chưa có câu hỏi. Giáo viên có thể bổ sung trong Khu vực giáo viên.");
-    return;
-  }
-
-  currentLevel = level;
-  index = 0;
-  answers = {};
-
+  if (!questions.length) { alert("Cấp độ này chưa có câu hỏi. Giáo viên có thể bổ sung trong Khu vực giáo viên."); return; }
+  currentLevel = level; index = 0; answers = {};
   $("examTitle").textContent = "Bài kiểm tra " + level;
   $("result").classList.add("hidden");
   $("quizArea").classList.remove("hidden");
-  $("prev").classList.remove("hidden");
-  $("next").classList.remove("hidden");
-
-  show("exam");
-  renderQuestion();
+  $("prev").classList.remove("hidden"); $("next").classList.remove("hidden");
+  show("exam"); renderQuestion();
 }
 
-
-/* 15. HIỂN THỊ CÂU HỎI */
-
 function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  }[ch]));
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 }
 
 function renderQuestion() {
   const q = questions[index];
-
-  $("progress").textContent =
-    `Câu ${index+1}/${questions.length}`;
-
-  $("scoreLive").textContent =
-    Object.keys(answers).length + "/" + questions.length;
-
-  $("quizArea").innerHTML =
-    `<div class="question">${escapeHtml(q.q)}</div>` +
-    q.a.map((v,i) => `
-      <label class="choice">
-        <input type="radio" name="answer" value="${i}"
-          ${answers[index]===i ? "checked" : ""}>
-        ${"ABCD"[i]}. ${escapeHtml(v)}
-      </label>
-    `).join("");
-
+  $("progress").textContent = `Câu ${index+1}/${questions.length}`;
+  $("scoreLive").textContent = Object.keys(answers).length + "/" + questions.length;
+  $("quizArea").innerHTML = `<div class="question">${escapeHtml(q.q)}</div>` +
+    q.a.map((v,i) => `<label class="choice"><input type="radio" name="answer" value="${i}" ${answers[index]===i?"checked":""}>${"ABCD"[i]}. ${escapeHtml(v)}</label>`).join("");
   document.querySelectorAll('input[name="answer"]').forEach(r => {
-    r.onchange = () => {
-      answers[index] = Number(r.value);
-
-      $("scoreLive").textContent =
-        Object.keys(answers).length + "/" + questions.length;
-    };
+    r.onchange = () => { answers[index] = Number(r.value); $("scoreLive").textContent = Object.keys(answers).length + "/" + questions.length; };
   });
-
   $("prev").disabled = index === 0;
-
-  $("next").textContent =
-    index === questions.length-1
-      ? "Nộp bài"
-      : "Câu tiếp theo";
+  $("next").textContent = index === questions.length-1 ? "Nộp bài" : "Câu tiếp theo";
 }
-
-$("prev").onclick = () => {
-  if (index > 0) {
-    index--;
-    renderQuestion();
-  }
-};
-
-$("next").onclick = () => {
-  if (index < questions.length-1) {
-    index++;
-    renderQuestion();
-  } else {
-    finish();
-  }
-};
-
-
-/* 16. NỘP BÀI VÀ LƯU KẾT QUẢ */
+$("prev").onclick = () => { if (index>0) { index--; renderQuestion(); } };
+$("next").onclick = () => { if (index<questions.length-1) { index++; renderQuestion(); } else { finish(); } };
 
 async function finish() {
   if (!currentUser || (!isTeacher(currentUser) && !isApproved)) {
     alert("Tài khoản chưa được duyệt nên không thể nộp bài.");
-    show("account");
-    return;
+    show("account"); return;
   }
-
-  const correct = questions.reduce(
-    (sum,q,i) => sum + (answers[i] === q.c ? 1 : 0),
-    0
-  );
-
-  const score = Number(
-    (correct / questions.length * 10).toFixed(1)
-  );
-
-  $("quizArea").classList.add("hidden");
-  $("prev").classList.add("hidden");
-  $("next").classList.add("hidden");
+  const correct = questions.reduce((s,q,i) => s + (answers[i]===q.c ? 1 : 0),0);
+  const score = Number((correct/questions.length*10).toFixed(1));
+  $("quizArea").classList.add("hidden"); $("prev").classList.add("hidden"); $("next").classList.add("hidden");
   $("result").classList.remove("hidden");
-
-  $("result").innerHTML = `
-    <h2>Kết quả: ${correct}/${questions.length}</h2>
-    <p>Bạn đạt ${score}/10 điểm.</p>
-    <p class="muted" id="saveStatus">Đang lưu kết quả...</p>
-    ${
-      questions.map((q,i) => `
-        <div class="feedback ${answers[i]===q.c ? "good" : "bad"}">
-          <b>Câu ${i+1}: ${answers[i]===q.c ? "Chính xác" : "Chưa chính xác"}</b>
-          <br>
-          Đáp án: ${"ABCD"[q.c]}. ${escapeHtml(q.a[q.c])}
-          <br>
-          <small>${escapeHtml(q.why || "")}</small>
-        </div>
-      `).join("")
-    }
-    <button class="primary" id="backHome" style="margin-top:14px">
-      Về trang chủ
-    </button>
-  `;
-
-  $("backHome").onclick = () => {
-    show("home");
-    renderLevels();
-  };
-
+  $("result").innerHTML = `<h2>Kết quả: ${correct}/${questions.length}</h2><p>Bạn đạt ${score}/10 điểm.</p><p class="muted" id="saveStatus">Đang lưu kết quả...</p>` +
+    questions.map((q,i) => `<div class="feedback ${answers[i]===q.c?"good":"bad"}"><b>Câu ${i+1}: ${answers[i]===q.c?"Chính xác":"Chưa chính xác"}</b><br>Đáp án: ${"ABCD"[q.c]}. ${escapeHtml(q.a[q.c])}<br><small>${escapeHtml(q.why||"")}</small></div>`).join("") +
+    `<button class="primary" id="backHome" style="margin-top:14px">Về trang chủ</button>`;
+  $("backHome").onclick = () => { show("home"); renderLevels(); };
   try {
-    await addDoc(collection(db,"results"), {
-      uid:currentUser.uid,
-      email:currentUser.email || "",
-      level:currentLevel,
-      totalQuestions:questions.length,
-      correctAnswers:correct,
-      score:score,
-
-      answers:questions.map((q,i) => ({
-        question:q.q,
-        selected:answers[i] ?? null,
-        correct:q.c
-      })),
-
+    await addDoc(collection(db,"results"),{
+      uid:currentUser.uid,email:currentUser.email||"",level:currentLevel,
+      totalQuestions:questions.length,correctAnswers:correct,score,
+      answers:questions.map((q,i)=>({question:q.q,selected:answers[i]??null,correct:q.c})),
       createdAt:serverTimestamp()
     });
-
-    $("saveStatus").textContent =
-      "Đã lưu kết quả vào tài khoản của bạn.";
-
+    $("saveStatus").textContent = "Đã lưu kết quả vào tài khoản của bạn.";
   } catch(e) {
     console.error(e);
-
-    $("saveStatus").textContent =
-      "Chưa lưu được kết quả: " + friendlyError(e);
+    $("saveStatus").textContent = "Chưa lưu được kết quả: " + friendlyError(e);
   }
 }
 
-
-/* 17. GIÁO VIÊN THÊM CÂU HỎI */
-
 $("addQuestion").onclick = async () => {
-  if (!isTeacher(currentUser)) {
-    $("teacherMsg").textContent =
-      "Chỉ tài khoản giáo viên được phép thêm câu hỏi.";
-    return;
-  }
-
+  if (!isTeacher(currentUser)) { $("teacherMsg").textContent = "Chỉ tài khoản giáo viên được phép thêm câu hỏi."; return; }
   const q = $("newQ").value.trim();
-
-  const opts = ["a","b","c","d"].map(id =>
-    $(id).value.trim()
-  );
-
-  if (!q || opts.some(x => !x)) {
-    $("teacherMsg").textContent =
-      "Chị vui lòng nhập đủ câu hỏi và 4 phương án.";
-    return;
-  }
-
+  const opts = ["a","b","c","d"].map(id => $(id).value.trim());
+  if (!q || opts.some(x=>!x)) { $("teacherMsg").textContent = "Chị vui lòng nhập đủ câu hỏi và 4 phương án."; return; }
   $("addQuestion").disabled = true;
-
   try {
-    await addDoc(collection(db,"questions"), {
-      level:$("newLevel").value,
-      q:q,
-      a:opts,
-      c:Number($("correct").value),
-      why:"Câu hỏi do giáo viên thêm.",
-      createdAt:serverTimestamp(),
-      createdBy:currentUser.uid
+    await addDoc(collection(db,"questions"),{
+      level:$("newLevel").value,q,a:opts,c:Number($("correct").value),
+      why:"Câu hỏi do giáo viên thêm.",createdAt:serverTimestamp(),createdBy:currentUser.uid
     });
-
-    $("teacherMsg").textContent =
-      "Đã lưu câu hỏi lên hệ thống.";
-
-    $("newQ").value = "";
-
-    ["a","b","c","d"].forEach(id => {
-      $(id).value = "";
-    });
-
+    $("teacherMsg").textContent = "Đã lưu câu hỏi lên hệ thống.";
+    $("newQ").value = ""; ["a","b","c","d"].forEach(id => $(id).value = "");
     await loadCloudQuestions();
-
-  } catch(e) {
-    $("teacherMsg").textContent = friendlyError(e);
-
-  } finally {
-    $("addQuestion").disabled = false;
-  }
+  } catch(e) { $("teacherMsg").textContent = friendlyError(e); }
+  finally { $("addQuestion").disabled = false; }
 };
 
-
-/* 18. KHỞI ĐỘNG WEBSITE */
-
 renderLevels();
-
 </script>
 </body>
 </html>
