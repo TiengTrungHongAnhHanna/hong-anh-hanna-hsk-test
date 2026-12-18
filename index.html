@@ -1042,35 +1042,62 @@ async function loadImportLibrary(name) {
   throw new Error("Không nhận diện được thư viện đọc file.");
 }
 
+
 async function extractExcelText(file) {
   const XLSX = await loadImportLibrary("xlsx");
   const data = await file.arrayBuffer();
-  const workbook = XLSX.read(data, {type:"array"});
+  const workbook = XLSX.read(data, { type: "array" });
+
   return workbook.SheetNames.map(sheetName => {
     const sheet = workbook.Sheets[sheetName];
-    return XLSX.utils.sheet_to_csv(sheet, {FS:"\t", blankrows:false});
+
+    return XLSX.utils.sheet_to_csv(sheet, {
+      FS: "\t",
+      blankrows: false
+    });
   }).join("\n\n");
 }
 
 async function extractWordText(file) {
   const mammoth = await loadImportLibrary("mammoth");
-  const result = await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+
+  if (!mammoth || typeof mammoth.extractRawText !== "function") {
+    throw new Error("Thư viện đọc file Word chưa được tải đúng.");
+  }
+
+  const result = await mammoth.extractRawText({
+    arrayBuffer: await file.arrayBuffer()
+  });
+
   return result.value || "";
 }
 
 async function extractPdfText(file) {
   const pdfjs = await loadImportLibrary("pdfjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
-  const pdf = await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
+
+  pdfjs.GlobalWorkerOptions.workerSrc =
+    "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+
+  const pdf = await pdfjs.getDocument({
+    data: await file.arrayBuffer()
+  }).promise;
+
   const pages = [];
-  for (let pageNo=1; pageNo<=pdf.numPages; pageNo++) {
+
+  for (let pageNo = 1; pageNo <= pdf.numPages; pageNo++) {
     const page = await pdf.getPage(pageNo);
     const content = await page.getTextContent();
-    const text = content.items.map(item => (item.str || "") + (item.hasEOL ? "\n" : " ")).join("");
-    pages.push(text);
+
+    const pageText = content.items
+      .map(item => (item.str || "") + (item.hasEOL ? "\n" : " "))
+      .join("");
+
+    pages.push(pageText);
   }
+
   return pages.join("\n");
 }
+
 
 async function extractFileText(file) {
   const ext = file.name.split(".").pop().toLowerCase();
